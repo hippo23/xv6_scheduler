@@ -169,6 +169,15 @@ QEMUOPTS += -global virtio-mmio.force-legacy=false
 QEMUOPTS += -drive file=fs.img,if=none,format=raw,id=x0
 QEMUOPTS += -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
 
+# if no flag specified
+ifeq ($(SCHEDULING_POLICY),)
+# lets the param.h ifndef execute
+else
+CFLAGS += -DSCHEDULING_POLICY=\"$(SCHEDULING_POLICY)\"
+# we cant just use the same mechanism that CPUS=1 uses cuz afaik its a diff scope
+# like the CPUS=1 flag never reaches the actual os, it just runs the os with -smp CPUS whatever that means
+endif
+
 qemu: check-qemu-version $K/kernel fs.img
 	$(QEMU) $(QEMUOPTS)
 

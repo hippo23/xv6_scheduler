@@ -4,3 +4,22 @@ PHASE 1 DOCUMENTATION
     + added 
     - removed
     ~ modified
+
+
+[kernel/main.c]
+    + added printout for current scheduler
+
+[kernel/mqss.h]
+    + added initial constants acc to section 3.1
+    
+
+[kernel/param.h]
+    + added mqss.h import
+    + added SCHEDULING_POLICY fallback value
+        defaults to "RR" if no flags were passed to Makefile
+
+[Makefile]
+    + added flag for SCHEDULING_POLICY
+        needed to escape the quotes so the shell doesnt eat them
+        it works rn but if you try to change the scheduling policy you need to run make clean again
+        not sure if that means the implementation is wrong,,
