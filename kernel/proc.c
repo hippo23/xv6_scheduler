@@ -439,13 +439,26 @@ scheduler(void)
 
   // MQSS branch
   if(strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0) {
-    mqss_enqueue(proc);
+    mqss_enqueue(proc); // enqueue sh on startup
 
     for(;;){
       intr_on();
       intr_off();   // idk i just copied rr for this one
       
-      struct proc *p = mqss_dequeue();
+      struct proc *p = 0; // default 0
+
+      acquire(&mqss_lock);
+      struct proc* current = run_q_head; //  used to step thru queue
+      struct proc* prev = run_q_head;
+      while (current) {
+        if (current->state == RUNNABLE) {
+          p = mqss_dequeue(prev, current);
+          break;
+        }
+        prev = current;
+        current = current->run_q_next;
+      }
+      release(&mqss_lock);
 
       if(!p) {
         asm volatile("wfi");
@@ -453,12 +466,7 @@ scheduler(void)
       }
 
       acquire(&p->lock);
-      // next proc in queue is no longer runnable
-      if(p->state != RUNNABLE){
-        release(&p->lock);
-        continue;
-      }
-
+      
       p->state = RUNNING;
       c->proc = p;
 
@@ -750,7 +758,6 @@ procdump(void)
 void mqss_enqueue(struct proc* p) {
   acquire(&mqss_lock);
 
-  //printf("wah");
   p->run_q_next = 0;
 
   // if there is a tail process, point its next to the incoming process
@@ -768,28 +775,31 @@ void mqss_enqueue(struct proc* p) {
 }
 
 
-// no parameter since fifo
-struct proc* mqss_dequeue(void) {
-  acquire(&mqss_lock);
+// assume that parent has acquired mqss_lock!
+struct proc* mqss_dequeue(struct proc* prev, struct proc* p) {
+  if (!holding(&mqss_lock))
+    panic("attempt to dequeue without holding mqss_lock");
 
-  struct proc* p = run_q_head;
-  
-  if(!p) {
-    release(&mqss_lock);
-    return 0;     // nothing to dequeue
-  }
+  // this only happens if p is run_q_head
+  if (prev == p) {
+    run_q_head = p->run_q_next;   // cycle to next proc in queue, possibly void
 
-  run_q_head = p->run_q_next;   // cycle to next proc in queue, possibly void
+    // if there was no next proc, set the tail to 0 as well
+    if(!run_q_head) {
+      run_q_tail = 0;
+    }
+  } else {
+    prev->run_q_next = p->run_q_next; // set next pointer of prev to after p (can be void if p is tail)
 
-  // if there was no next proc, set the tail to 0 as well
-  if(!run_q_head) {
-    run_q_tail = 0;
+    // if p is tail, set tail to prev
+    if (!(p->run_q_next)) {
+      run_q_tail = prev;
+    }
   }
 
   p->run_q_next = 0;    // free pointer
 
   run_q_len--;
 
-  release(&mqss_lock);
   return p;
 }
