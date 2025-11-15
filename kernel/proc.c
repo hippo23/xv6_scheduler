@@ -236,7 +236,7 @@ userinit(void)
   p->cwd = namei("/");
 
   p->state = RUNNABLE;
-  if (SCHEDULING_POLICY == "MQSS") mqss_enqueue(p);
+  if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0) mqss_enqueue(p);
 
   release(&p->lock);
 }
@@ -304,7 +304,7 @@ fork(void)
 
   acquire(&np->lock);
   np->state = RUNNABLE;
-  if (SCHEDULING_POLICY == "MQSS") mqss_enqueue(np);
+  if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0) mqss_enqueue(np);
   release(&np->lock);
 
   return pid;
@@ -501,7 +501,7 @@ yield(void)
   struct proc *p = myproc();
   acquire(&p->lock);
   p->state = RUNNABLE;
-  if (SCHEDULING_POLICY == "MQSS") mqss_enqueue(p);
+  if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0) mqss_enqueue(p);
   sched();
   release(&p->lock);
 }
@@ -586,7 +586,7 @@ wakeup(void *chan)
       acquire(&p->lock);
       if(p->state == SLEEPING && p->chan == chan) {
         p->state = RUNNABLE;
-        if (SCHEDULING_POLICY == "MQSS") mqss_enqueue(p);
+        if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0) mqss_enqueue(p);
       }
       release(&p->lock);
     }
@@ -608,7 +608,7 @@ kill(int pid)
       if(p->state == SLEEPING){
         // Wake process from sleep().
         p->state = RUNNABLE;
-        if (SCHEDULING_POLICY == "MQSS") mqss_enqueue(p);
+        if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0) mqss_enqueue(p);
       }
       release(&p->lock);
       return 0;
@@ -700,6 +700,7 @@ procdump(void)
 
 // enqueues in a fifo manner
 void mqss_enqueue(struct proc* p) {
+  //printf("wah");
   p->run_q_next = 0;
 
   // if there is a tail process, point its next to the incoming process
