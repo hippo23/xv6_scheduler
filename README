@@ -18,6 +18,15 @@ PHASE 1 DOCUMENTATION
     + added SCHEDULING_POLICY fallback value
         defaults to "RR" if no flags were passed to Makefile
 
+[kernel/proc.c]
+    + added global references to the queue
+    + added enqueue and dequeue functions for mqss
+
+[kernel/proc.h]
+    + added process quantum
+    + added next process in fifo linked list
+
+
 [Makefile]
     + added flag for SCHEDULING_POLICY
         needed to escape the quotes so the shell doesnt eat them

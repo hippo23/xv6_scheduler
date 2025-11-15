@@ -18,6 +18,11 @@ struct spinlock pid_lock;
 extern void forkret(void);
 static void freeproc(struct proc *p);
 
+// global statics to reference later
+static struct proc *run_q_head = 0;    
+static struct proc *run_q_tail = 0;
+static int run_q_len = 0;
+
 extern char trampoline[]; // trampoline.S
 
 // helps ensure that wakeups of wait()ing
@@ -124,6 +129,10 @@ allocproc(void)
 found:
   p->pid = allocpid();
   p->state = USED;
+
+  p->mqss_quantum_left = MQSS_PROC_QUANTUM;
+  p->mqss_level = MQSS_STARTING_LEVEL;
+  p->run_q_next = 0;
 
   // Allocate a trapframe page.
   if((p->trapframe = (struct trapframe *)kalloc()) == 0){
@@ -681,4 +690,44 @@ procdump(void)
     printf("%d %s %s", p->pid, state, p->name);
     printf("\n");
   }
+}
+
+
+// enqueues in a fifo manner
+void mqss_enqueue(struct proc* p) {
+  p->run_q_next = 0;
+
+  // if there is a tail process, point its next to the incoming process
+  // else, set the global head to incoming process
+  if(run_q_tail) {
+    run_q_tail -> run_q_next = p;
+  }else {
+    run_q_head = p; 
+  }
+
+  run_q_tail = p;     // always true since fifo
+  run_q_len++;
+}
+
+
+// no parameter since fifo
+struct proc* mqss_dequeue(void) {
+  struct proc* p = run_q_head;
+  
+  if(!p) {
+    return 0;     // nothing to dequeue
+  }
+
+  run_q_head = p->run_q_next;   // cycle to next proc in queue, possibly void
+
+  // if there was no next proc, set the tail to 0 as well
+  if(!run_q_head) {
+    run_q_tail = 0;
+  }
+
+  p->run_q_next = 0;    // free pointer
+
+  run_q_len--;
+
+  return p;
 }

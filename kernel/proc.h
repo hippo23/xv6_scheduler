@@ -104,4 +104,8 @@ struct proc {
   struct file *ofile[NOFILE];  // Open files
   struct inode *cwd;           // Current directory
   char name[16];               // Process name (debugging)
+
+  int mqss_quantum_left;        // per-process time left
+  struct proc* run_q_next;      // fifo implemented as linked list
+  int mqss_level;               // for use in later phases
 };
