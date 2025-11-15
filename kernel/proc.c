@@ -746,6 +746,7 @@ procdump(void)
 
 // enqueues in a fifo manner
 void mqss_enqueue(struct proc* p) {
+  printf("hmm");
   acquire(&mqss_lock);
 
   //printf("wah");
@@ -773,6 +774,7 @@ struct proc* mqss_dequeue(void) {
   struct proc* p = run_q_head;
   
   if(!p) {
+    release(&mqss_lock);
     return 0;     // nothing to dequeue
   }
 
