@@ -439,6 +439,8 @@ scheduler(void)
 
   // MQSS branch
   if(strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0) {
+    mqss_enqueue(proc);
+
     for(;;){
       intr_on();
       intr_off();   // idk i just copied rr for this one
@@ -746,7 +748,6 @@ procdump(void)
 
 // enqueues in a fifo manner
 void mqss_enqueue(struct proc* p) {
-  printf("hmm");
   acquire(&mqss_lock);
 
   //printf("wah");
