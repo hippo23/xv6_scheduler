@@ -22,6 +22,9 @@ PHASE 1 DOCUMENTATION
     + added global references to the queue
     + added enqueue and dequeue functions for mqss
     + added enqueue calls whenever a process is set to RUNNABLE
+    + added lock for protecting the run queue during queues and dequeues
+
+    + added mqss scheduling branch
 
 [kernel/proc.h]
     + added process quantum

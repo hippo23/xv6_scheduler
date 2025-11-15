@@ -18,10 +18,11 @@ struct spinlock pid_lock;
 extern void forkret(void);
 static void freeproc(struct proc *p);
 
-// global statics to reference later
-static struct proc *run_q_head = 0;    
-static struct proc *run_q_tail = 0;
-static int run_q_len = 0;
+// globals to reference later
+struct proc *run_q_head = 0;    
+struct proc *run_q_tail = 0;
+int run_q_len = 0;
+struct spinlock mqss_lock;    // lock protecting the run queue itself
 
 extern char trampoline[]; // trampoline.S
 
@@ -56,6 +57,7 @@ procinit(void)
   
   initlock(&pid_lock, "nextpid");
   initlock(&wait_lock, "wait_lock");
+  initlock(&mqss_lock, "mqss_runqueue");
   for(p = proc; p < &proc[NPROC]; p++) {
       initlock(&p->lock, "proc");
       p->state = UNUSED;
@@ -236,7 +238,9 @@ userinit(void)
   p->cwd = namei("/");
 
   p->state = RUNNABLE;
-  if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0) mqss_enqueue(p);
+  //if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0) mqss_enqueue(p);
+  // if this is uncommented it panics cuz this function runs before procinit()
+  // which is before the lock for enqueue is initialized
 
   release(&p->lock);
 }
@@ -431,38 +435,80 @@ scheduler(void)
 {
   struct proc *p;
   struct cpu *c = mycpu();
-
   c->proc = 0;
-  for(;;){
-    // The most recent process to run may have had interrupts
-    // turned off; enable them to avoid a deadlock if all
-    // processes are waiting. Then turn them back off
-    // to avoid a possible race between an interrupt
-    // and wfi.
-    intr_on();
-    intr_off();
 
-    int found = 0;
-    for(p = proc; p < &proc[NPROC]; p++) {
+  // MQSS branch
+  if(strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0) {
+    for(;;){
+      intr_on();
+      intr_off();   // idk i just copied rr for this one
+      
+      struct proc *p = mqss_dequeue();
+
+      if(!p) {
+        asm volatile("wfi");
+        continue;     // nothing runnable rn, i just took this from rr
+      }
+
       acquire(&p->lock);
-      if(p->state == RUNNABLE) {
-        // Switch to chosen process.  It is the process's job
-        // to release its lock and then reacquire it
-        // before jumping back to us.
-        p->state = RUNNING;
-        c->proc = p;
-        swtch(&c->context, &p->context);
+      // next proc in queue is no longer runnable
+      if(p->state != RUNNABLE){
+        release(&p->lock);
+        continue;
+      }
 
-        // Process is done running for now.
-        // It should have changed its p->state before coming back.
-        c->proc = 0;
-        found = 1;
+      p->state = RUNNING;
+      c->proc = p;
+
+      swtch(&c->context, &p->context);
+
+
+      
+      // it should be done running once it comes back from swtch right
+      c->proc = 0;
+      
+      // replenish and requeue if exhausted
+      if(p->state == RUNNABLE){
+        if(p->mqss_quantum_left <= 0){
+          p->mqss_quantum_left = MQSS_PROC_QUANTUM;
+        }
+        mqss_enqueue(p);
       }
       release(&p->lock);
     }
-    if(found == 0) {
-      // nothing to run; stop running on this core until an interrupt.
-      asm volatile("wfi");
+  }else {
+    // RR branch
+    for(;;){
+      // The most recent process to run may have had interrupts
+      // turned off; enable them to avoid a deadlock if all
+      // processes are waiting. Then turn them back off
+      // to avoid a possible race between an interrupt
+      // and wfi.
+      intr_on();
+      intr_off();
+
+      int found = 0;
+      for(p = proc; p < &proc[NPROC]; p++) {
+        acquire(&p->lock);
+        if(p->state == RUNNABLE) {
+          // Switch to chosen process.  It is the process's job
+          // to release its lock and then reacquire it
+          // before jumping back to us.
+          p->state = RUNNING;
+          c->proc = p;
+          swtch(&c->context, &p->context);
+
+          // Process is done running for now.
+          // It should have changed its p->state before coming back.
+          c->proc = 0;
+          found = 1;
+        }
+        release(&p->lock);
+      }
+      if(found == 0) {
+        // nothing to run; stop running on this core until an interrupt.
+        asm volatile("wfi");
+      }
     }
   }
 }
@@ -700,6 +746,8 @@ procdump(void)
 
 // enqueues in a fifo manner
 void mqss_enqueue(struct proc* p) {
+  acquire(&mqss_lock);
+
   //printf("wah");
   p->run_q_next = 0;
 
@@ -713,11 +761,15 @@ void mqss_enqueue(struct proc* p) {
 
   run_q_tail = p;     // always true since fifo
   run_q_len++;
+
+  release(&mqss_lock);
 }
 
 
 // no parameter since fifo
 struct proc* mqss_dequeue(void) {
+  acquire(&mqss_lock);
+
   struct proc* p = run_q_head;
   
   if(!p) {
@@ -735,5 +787,6 @@ struct proc* mqss_dequeue(void) {
 
   run_q_len--;
 
+  release(&mqss_lock);
   return p;
 }
