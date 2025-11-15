@@ -140,6 +140,11 @@ UPROGS=\
 	$U/_wc\
 	$U/_zombie\
 	$U/_shutdown\
+	$U/_test_cpu\
+	$U/_test_io\
+	$U/_test_fork_cpu\
+	$U/_test_fork_io\
+	$U/_test_bg\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
