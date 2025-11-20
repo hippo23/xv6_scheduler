@@ -16,6 +16,8 @@ struct spinlock pid_lock;
 
 extern void forkret(void);
 static void freeproc(struct proc *p);
+struct spinlock schedlog_lk;
+int schedlog_ctr = 100;
 
 extern char trampoline[]; // trampoline.S
 
@@ -90,13 +92,14 @@ found:
 }
 
 // ----- mqss -------
-static int act_set = 0;
+int act_set = 0;
 struct spinlock act_set_lock;
 struct queue queues[LEVELS * 2];
 
 void queueinit()
 {
   initlock(&act_set_lock, "act_set_lock");
+  initlock(&schedlog_lk, "schedlog_lock");
   struct queue *q;
 
   for (int i = 0; i < LEVELS; i++)
@@ -323,6 +326,7 @@ void scheduler_mqss(){
 
 
         // printf("switching into process: %s, CPU %d\n", p->name, cpuid());
+        p->state = RUNNING;
         swtch(&c->context, &p->context);
         // printf("switching out of process: %s, CPU %d\n", p->name, cpuid());
 

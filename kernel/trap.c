@@ -12,6 +12,9 @@ uint ticks;
 extern struct spinlock act_set_lock;
 extern char trampoline[], uservec[];
 extern struct queue queues[];
+extern struct spinlock schedlog_lk;
+extern int schedlog_ctr;
+extern int act_set;
 
 // in kernelvec.S, calls kerneltrap().
 void kernelvec();
@@ -87,20 +90,20 @@ usertrap(void)
     acquire(&act_set_lock);
 
     struct proc *p = myproc();
-    struct queue *q = &queues[p->rlevel];
+    struct queue *q = &queues[I_QUEUE(act_set, p->rlevel)];
 
     if (q->quantum == 0)
     {
-      printf("queue %d expired quantum\n", q->abs_idx);
       level_q_exp(q);
     } else {
+      acquire(&q->lock);
       q->quantum--;
+      release(&q->lock);
     }
 
     acquire(&p->lock);
     if (p->quantum == 0)
     {
-      printf("process quantum expired\n");
       proc_q_exp(p);
       release(&p->lock);
       release(&act_set_lock);
@@ -184,11 +187,10 @@ kerneltrap()
     acquire(&act_set_lock);
 
     struct proc *p = myproc();
-    struct queue *q = &queues[p->rlevel];
+    struct queue *q = &queues[I_QUEUE(act_set, p->rlevel)];
 
     if (q->quantum == 0)
     {
-      printf("queue %d expired quantum\n", q->abs_idx);
       level_q_exp(q);
     } else {
       q->quantum--;
@@ -197,7 +199,6 @@ kerneltrap()
     acquire(&p->lock);
     if (p->quantum == 0)
     {
-      printf("process quantum expired\n");
       proc_q_exp(p);
       release(&p->lock);
       release(&act_set_lock);
@@ -218,12 +219,23 @@ kerneltrap()
 void
 clockintr()
 {
-  if(cpuid() == 0){
-    acquire(&tickslock);
-    ticks++;
-    wakeup(&ticks);
-    release(&tickslock);
+  struct proc *p;
+  acquire(&tickslock);
+  ticks++;
+  wakeup(&ticks);
+
+  // disable all other expiring operations / change set operations
+  acquire(&act_set_lock);
+  acquire(&schedlog_lk);
+  if ((p = myproc()) != 0){
+    printf("CPU %d: ", cpuid());
+    printf("%d | %d | %d (%d), [%d] %s : %d (%d)\n", ticks, act_set, p->rlevel, queues[I_QUEUE(act_set, p->rlevel)].quantum, p->pid, p->name, p->state, p->quantum);
+    schedlog_ctr--;
   }
+  release(&schedlog_lk);
+  release(&act_set_lock);
+
+  release(&tickslock);
 
   // ask for the next timer interrupt. this also clears
   // the interrupt request. 1000000 is about a tenth
