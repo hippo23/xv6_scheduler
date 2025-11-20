@@ -9,7 +9,9 @@
 struct spinlock tickslock;
 uint ticks;
 
+extern struct spinlock act_set_lock;
 extern char trampoline[], uservec[];
+extern struct queue queues[];
 
 // in kernelvec.S, calls kerneltrap().
 void kernelvec();
@@ -81,8 +83,34 @@ usertrap(void)
     exit(-1);
 
   // give up the CPU if this is a timer interrupt.
-  if(which_dev == 2)
-    yield();
+  if(which_dev == 2){
+    acquire(&act_set_lock);
+
+    struct proc *p = myproc();
+    struct queue *q = &queues[p->rlevel];
+
+    if (q->quantum == 0)
+    {
+      printf("queue %d expired quantum\n", q->abs_idx);
+      level_q_exp(q);
+    } else {
+      q->quantum--;
+    }
+
+    acquire(&p->lock);
+    if (p->quantum == 0)
+    {
+      printf("process quantum expired\n");
+      proc_q_exp(p);
+      release(&p->lock);
+      release(&act_set_lock);
+      yield();
+    } else {
+      p->quantum--;
+      release(&p->lock);
+      release(&act_set_lock);
+    }
+  }
 
   prepare_return();
 
@@ -152,8 +180,34 @@ kerneltrap()
   }
 
   // give up the CPU if this is a timer interrupt.
-  if(which_dev == 2 && myproc() != 0)
-    yield();
+  if(which_dev == 2 && myproc() != 0){
+    acquire(&act_set_lock);
+
+    struct proc *p = myproc();
+    struct queue *q = &queues[p->rlevel];
+
+    if (q->quantum == 0)
+    {
+      printf("queue %d expired quantum\n", q->abs_idx);
+      level_q_exp(q);
+    } else {
+      q->quantum--;
+    }
+
+    acquire(&p->lock);
+    if (p->quantum == 0)
+    {
+      printf("process quantum expired\n");
+      proc_q_exp(p);
+      release(&p->lock);
+      release(&act_set_lock);
+      yield();
+    } else {
+      p->quantum--;
+      release(&p->lock);
+      release(&act_set_lock);
+    }
+  }
 
   // the yield() may have caused some traps to occur,
   // so restore trap registers for use by kernelvec.S's sepc instruction.

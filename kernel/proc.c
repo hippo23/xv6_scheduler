@@ -5,13 +5,12 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "defs.h"
+#include <iso646.h>
 
 struct cpu cpus[NCPU];
 
 struct proc proc[NPROC];
-
 struct proc *initproc;
-
 int nextpid = 1;
 struct spinlock pid_lock;
 
@@ -29,65 +28,6 @@ struct spinlock wait_lock;
 // Allocate a page for each process's kernel stack.
 // Map it high in memory, followed by an invalid
 // guard page.
-void
-proc_mapstacks(pagetable_t kpgtbl)
-{
-  struct proc *p;
-  
-  for(p = proc; p < &proc[NPROC]; p++) {
-    char *pa = kalloc();
-    if(pa == 0)
-      panic("kalloc");
-    uint64 va = KSTACK((int) (p - proc));
-    kvmmap(kpgtbl, va, (uint64)pa, PGSIZE, PTE_R | PTE_W);
-  }
-}
-
-// initialize the proc table.
-void
-procinit(void)
-{
-  struct proc *p;
-  
-  initlock(&pid_lock, "nextpid");
-  initlock(&wait_lock, "wait_lock");
-  for(p = proc; p < &proc[NPROC]; p++) {
-      initlock(&p->lock, "proc");
-      p->state = UNUSED;
-      p->kstack = KSTACK((int) (p - proc));
-  }
-}
-
-// Must be called with interrupts disabled,
-// to prevent race with process being moved
-// to a different CPU.
-int
-cpuid()
-{
-  int id = r_tp();
-  return id;
-}
-
-// Return this CPU's cpu struct.
-// Interrupts must be disabled.
-struct cpu*
-mycpu(void)
-{
-  int id = cpuid();
-  struct cpu *c = &cpus[id];
-  return c;
-}
-
-// Return the current struct proc *, or zero if none.
-struct proc*
-myproc(void)
-{
-  push_off();
-  struct cpu *c = mycpu();
-  struct proc *p = c->proc;
-  pop_off();
-  return p;
-}
 
 int
 allocpid()
@@ -146,6 +86,461 @@ found:
   p->context.ra = (uint64)forkret;
   p->context.sp = p->kstack + PGSIZE;
 
+  return p;
+}
+
+// ----- mqss -------
+static int act_set = 0;
+struct spinlock act_set_lock;
+struct queue queues[LEVELS * 2];
+
+void queueinit()
+{
+  initlock(&act_set_lock, "act_set_lock");
+  struct queue *q;
+
+  for (int i = 0; i < LEVELS; i++)
+  {
+    q = &queues[i];
+
+    initlock(&q->lock, "queue_lock");
+    q->qr = 0;
+    q->qw = 0;
+    q->abs_idx = i;
+    q->set_idx = i;
+    q->quantum = MQSS_LEVEL_QUANTUM;
+  }
+
+  for (int i = 0; i < LEVELS; i++)
+  {
+    q = &queues[i+LEVELS];
+
+    initlock(&q->lock, "queue_lock");
+    q->qr = 0;
+    q->qw = 0;
+    q->abs_idx = i + LEVELS;
+    q->set_idx = i;
+    q->quantum = MQSS_LEVEL_QUANTUM;
+  }
+}
+
+// need process lock as well as queue lock
+void enqueue(struct proc *p, struct queue *q)
+{
+  p->slevel = q->abs_idx;
+  p->rlevel = q->set_idx;
+  q->queue[q->qw++ % 64] = p;
+}
+
+// need to hold queue lock
+struct proc *dequeue(struct queue *q)
+{
+  if (!holding(&q->lock))
+    panic("in dequeue, you must hold queue lock\n");
+  if (q->qr == q->qw)
+    panic("no processes to dequeue\n");
+  return q->queue[q->qr++ % 64];
+}
+
+void transfer_runnable(struct queue *o, struct queue *d)
+{
+  int dequeued = 0;
+
+  acquire(&o->lock);
+  while (o->qr < o->qw)
+  {
+    dequeued = 1;
+    struct proc *p = dequeue(o);
+    release(&o->lock); 
+
+    acquire(&p->lock);
+    acquire(&d->lock);
+    enqueue(p, d);
+    p->quantum = MQSS_PROC_QUANTUM;
+    release(&d->lock);
+    release(&p->lock);
+  }
+
+  if (!dequeued)
+    release(&o->lock); 
+}
+
+void transfer_sleep(struct queue *o, struct queue *d)
+{
+  struct proc *p;
+  for (p = proc; p < &proc[NPROC]; p++)
+  {
+    acquire(&p->lock);
+    acquire(&o->lock);
+    acquire(&d->lock);
+    if (p->state == SLEEPING && p->slevel == o->abs_idx)
+    {
+      p->slevel = d->abs_idx;
+      p->quantum = MQSS_PROC_QUANTUM;
+    }
+    release(&d->lock);
+    release(&o->lock);
+    release(&p->lock);
+  }
+}
+
+void transfer_running(struct queue *o, struct queue *d)
+{
+  struct proc *p;
+  for (p = proc; p < &proc[NPROC]; p++)
+  {
+    acquire(&p->lock);
+    acquire(&o->lock);
+    acquire(&d->lock);
+    if (p->state == RUNNING && p->rlevel == o->set_idx)
+    {
+      p->rlevel = d->set_idx;
+      p->quantum = MQSS_PROC_QUANTUM;
+    }
+    release(&d->lock);
+    release(&o->lock);
+    release(&p->lock);
+  }
+}
+
+void transfer_queue(struct queue *o, struct queue *d)
+{
+  transfer_runnable(o, d);
+  transfer_sleep(o, d);
+  transfer_running(o, d);
+}
+
+// no locks needed, will be acquired here (except the active set lock)
+void change_set()
+{
+  struct queue *d, *o;
+
+  d = &queues[I_QUEUE(!act_set, MQSS_STARTING_LEVEL)];
+  
+  for (int i = 0; i < LEVELS; i++)
+  {
+    o = &queues[I_QUEUE(act_set, i)];
+    transfer_queue(o, d);
+  }
+
+  act_set = !act_set;
+}
+
+// assuming you hold the origin lock
+void level_q_exp(struct queue *o)
+{
+  if (o->quantum > 0)
+    panic("queue quantum is greater than zero\n");
+
+  for (int i = o->set_idx + 1; i < LEVELS; i++)
+  {
+    struct queue *d = &queues[I_QUEUE(act_set, i)];
+    if (d->quantum > 0)
+    {
+      transfer_runnable(o, d);
+      transfer_sleep(o, d);
+      transfer_running(o, d);
+      break;
+    }
+  }
+
+  o->quantum = MQSS_LEVEL_QUANTUM;
+}
+
+// assuming you hold the process lock
+void proc_q_exp(struct proc *p)
+{
+  if (p->quantum > 0)
+    panic("this process does not have an empty quantum");
+  
+  int found = 0;
+  for (int i = p->rlevel + 1; i < LEVELS; i++)
+  {
+    struct queue *q = &queues[I_QUEUE(act_set, i)];
+    acquire(&q->lock);
+    if (q->quantum > 0)
+    {
+      enqueue(p, q);
+      found = 1;
+    }
+    release(&q->lock);
+    if (found)
+      break;
+  }
+
+  if (!found) {
+    // enqueue in starting of next 
+    struct queue *q = &queues[I_QUEUE(!act_set, MQSS_STARTING_LEVEL)];
+    acquire(&q->lock);
+    if (q->quantum > 0)
+    {
+      enqueue(p, q);
+    }
+    release(&q->lock);
+  }
+
+  p->quantum = MQSS_PROC_QUANTUM;
+}
+
+void scheduler_mqss(){
+  printf("entering the scheduler\n");
+  struct proc *p;
+  struct queue *q, *end;
+  struct cpu *c = mycpu();
+  int not_found_ctr = 0;
+
+  c->proc = 0;
+  for(;;)
+  {
+    intr_on();
+    intr_off();
+
+    acquire(&act_set_lock);
+    int act_before = act_set;
+    q = &queues[I_QUEUE(act_set, 0)];
+    end = &queues[I_QUEUE(act_set, LEVELS)];
+    release(&act_set_lock);
+
+    int found = 0;
+    for (q = &queues[I_QUEUE(act_set, 0)]; q < end; q++)
+    {
+      acquire(&q->lock);
+
+      // for (int i = q->qr; i < q->qw; i++)
+      // {
+      //    struct proc *p = q->queue[i];
+      //    printf("| %s |", p->name); 
+      // }
+
+      //  printf("\n");
+
+      if (q->qr != q->qw)
+      {
+        p = dequeue(q);
+        release(&q->lock);
+        acquire(&p->lock);
+        c->proc = p;
+
+
+        // printf("switching into process: %s, CPU %d\n", p->name, cpuid());
+        swtch(&c->context, &p->context);
+        // printf("switching out of process: %s, CPU %d\n", p->name, cpuid());
+
+        c->proc = 0;
+        found = 1;
+        not_found_ctr = 0;
+        release(&p->lock);
+      } else {
+        release(&q->lock);
+      }
+
+      if (found) {
+        break;
+      };
+    }
+
+    acquire(&act_set_lock);
+
+    if (!found && not_found_ctr == 2)
+      asm volatile("wfi");
+    else
+      not_found_ctr++;
+
+    if (!found && act_before == act_set)
+    {
+      change_set();
+    }
+    release(&act_set_lock);
+  }
+}
+
+void
+mqss_wakeup(void *chan)
+{
+  struct proc *p;
+
+  for(p = proc; p < &proc[NPROC]; p++) {
+    if(p != myproc()){
+      acquire(&p->lock);
+      if(p->state == SLEEPING && p->chan == chan) {
+        // printf("waking up %s\n", p->name);
+        p->state = RUNNABLE;
+        struct queue *q = &queues[p->slevel];
+        acquire(&q->lock);
+        enqueue(p, q);
+        release(&q->lock);
+      }
+      release(&p->lock);
+    }
+  }
+}
+
+int
+mqss_kill(int pid)
+{
+  struct proc *p;
+
+  for(p = proc; p < &proc[NPROC]; p++){
+    acquire(&p->lock);
+    if(p->pid == pid){
+      p->killed = 1;
+      if(p->state == SLEEPING){
+        // Wake process from sleep().
+        p->state = RUNNABLE;
+        struct queue *q = &queues[p->slevel];
+        acquire(&q->lock);
+        enqueue(p, q);
+        release(&q->lock);
+      }
+      release(&p->lock);
+      return 0;
+    }
+    release(&p->lock);
+  }
+  return -1;
+}
+
+void
+mqss_userinit(void)
+{
+  acquire(&act_set_lock);
+  struct proc *p;
+
+  p = allocproc();
+  initproc = p;
+  
+  p->cwd = namei("/");
+
+  struct queue *q = &queues[I_QUEUE(act_set, MQSS_STARTING_LEVEL)];
+  acquire(&q->lock);
+
+  enqueue(p, q);
+  p->state = RUNNABLE;
+
+  release(&q->lock);
+  release(&p->lock);
+  release(&act_set_lock);
+}
+
+int
+mqss_fork(void)
+{
+  int i, pid;
+  struct proc *np;
+  struct proc *p = myproc();
+
+  // Allocate process.
+  if((np = allocproc()) == 0){
+    return -1;
+  }
+
+
+  // Copy user memory from parent to child.
+  if(uvmcopy(p->pagetable, np->pagetable, p->sz) < 0){
+    freeproc(np);
+    release(&np->lock);
+    return -1;
+  }
+  np->sz = p->sz;
+
+  // copy saved user registers.
+  *(np->trapframe) = *(p->trapframe);
+
+  // Cause fork to return 0 in the child.
+  np->trapframe->a0 = 0;
+
+  // increment reference counts on open file descriptors.
+  for(i = 0; i < NOFILE; i++)
+    if(p->ofile[i])
+      np->ofile[i] = filedup(p->ofile[i]);
+  np->cwd = idup(p->cwd);
+
+  printf("%s, %s\n", np->name, p->name);
+  safestrcpy(np->name, p->name, sizeof(p->name));
+
+  pid = np->pid;
+
+  release(&np->lock);
+  acquire(&wait_lock);
+  np->parent = p;
+  release(&wait_lock);
+
+  acquire(&act_set_lock);
+  acquire(&np->lock);
+  np->state = RUNNABLE;
+  np->quantum = MQSS_PROC_QUANTUM;
+
+  struct queue *q = &queues[I_QUEUE(act_set, MQSS_STARTING_LEVEL)];
+  acquire(&q->lock);
+  enqueue(np, q);
+  release(&q->lock);
+
+  release(&np->lock);
+  release(&act_set_lock);
+
+  printf("finished forking\n");
+  return pid;
+}
+// ------- mqss ----------
+
+
+void
+proc_mapstacks(pagetable_t kpgtbl)
+{
+  struct proc *p;
+  
+  for(p = proc; p < &proc[NPROC]; p++) {
+    char *pa = kalloc();
+    if(pa == 0)
+      panic("kalloc");
+    uint64 va = KSTACK((int) (p - proc));
+    kvmmap(kpgtbl, va, (uint64)pa, PGSIZE, PTE_R | PTE_W);
+  }
+}
+
+// initialize the proc table.
+void
+procinit(void)
+{
+  struct proc *p;
+  
+  initlock(&pid_lock, "nextpid");
+  initlock(&wait_lock, "wait_lock");
+  for(p = proc; p < &proc[NPROC]; p++) {
+      initlock(&p->lock, "proc");
+      p->state = UNUSED;
+      p->kstack = KSTACK((int) (p - proc));
+  }
+}
+
+// Must be called with interrupts disabled,
+// to prevent race with process being moved
+// to a different CPU.
+int
+cpuid()
+{
+  int id = r_tp();
+  return id;
+}
+
+// Return this CPU's cpu struct.
+// Interrupts must be disabled.
+struct cpu*
+mycpu(void)
+{
+  int id = cpuid();
+  struct cpu *c = &cpus[id];
+  return c;
+}
+
+// Return the current struct proc *, or zero if none.
+struct proc*
+myproc(void)
+{
+  push_off();
+  struct cpu *c = mycpu();
+  struct proc *p = c->proc;
+  pop_off();
   return p;
 }
 
@@ -219,16 +614,7 @@ proc_freepagetable(pagetable_t pagetable, uint64 sz)
 void
 userinit(void)
 {
-  struct proc *p;
-
-  p = allocproc();
-  initproc = p;
-  
-  p->cwd = namei("/");
-
-  p->state = RUNNABLE;
-
-  release(&p->lock);
+  mqss_userinit();
 }
 
 // Shrink user memory by n bytes.
@@ -253,50 +639,7 @@ shrinkproc(int n)
 int
 fork(void)
 {
-  int i, pid;
-  struct proc *np;
-  struct proc *p = myproc();
-
-  // Allocate process.
-  if((np = allocproc()) == 0){
-    return -1;
-  }
-
-  // Copy user memory from parent to child.
-  if(uvmcopy(p->pagetable, np->pagetable, p->sz) < 0){
-    freeproc(np);
-    release(&np->lock);
-    return -1;
-  }
-  np->sz = p->sz;
-
-  // copy saved user registers.
-  *(np->trapframe) = *(p->trapframe);
-
-  // Cause fork to return 0 in the child.
-  np->trapframe->a0 = 0;
-
-  // increment reference counts on open file descriptors.
-  for(i = 0; i < NOFILE; i++)
-    if(p->ofile[i])
-      np->ofile[i] = filedup(p->ofile[i]);
-  np->cwd = idup(p->cwd);
-
-  safestrcpy(np->name, p->name, sizeof(p->name));
-
-  pid = np->pid;
-
-  release(&np->lock);
-
-  acquire(&wait_lock);
-  np->parent = p;
-  release(&wait_lock);
-
-  acquire(&np->lock);
-  np->state = RUNNABLE;
-  release(&np->lock);
-
-  return pid;
+  return mqss_fork();
 }
 
 // Pass p's abandoned children to init.
@@ -567,17 +910,7 @@ sleep(void *chan, struct spinlock *lk)
 void
 wakeup(void *chan)
 {
-  struct proc *p;
-
-  for(p = proc; p < &proc[NPROC]; p++) {
-    if(p != myproc()){
-      acquire(&p->lock);
-      if(p->state == SLEEPING && p->chan == chan) {
-        p->state = RUNNABLE;
-      }
-      release(&p->lock);
-    }
-  }
+  mqss_wakeup(chan);
 }
 
 // Kill the process with the given pid.
@@ -586,22 +919,7 @@ wakeup(void *chan)
 int
 kill(int pid)
 {
-  struct proc *p;
-
-  for(p = proc; p < &proc[NPROC]; p++){
-    acquire(&p->lock);
-    if(p->pid == pid){
-      p->killed = 1;
-      if(p->state == SLEEPING){
-        // Wake process from sleep().
-        p->state = RUNNABLE;
-      }
-      release(&p->lock);
-      return 0;
-    }
-    release(&p->lock);
-  }
-  return -1;
+  return mqss_kill(pid);
 }
 
 void

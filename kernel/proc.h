@@ -104,4 +104,24 @@ struct proc {
   struct file *ofile[NOFILE];  // Open files
   struct inode *cwd;           // Current directory
   char name[16];               // Process name (debugging)
+
+  // i dont think these need to be atomic but we'll
+  // lock for now
+  int slevel;
+  int rlevel;
+  // this is definitely lock-necessary
+  int quantum;
+};
+
+struct queue {
+  struct spinlock lock;
+  struct proc *queue[64];
+  // qr and qw are definitely under state
+  int qr;
+  int qw;
+  // same with these two
+  int set_idx;
+  int abs_idx;
+  // and this
+  int quantum;
 };
