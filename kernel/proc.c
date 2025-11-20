@@ -235,6 +235,8 @@ void level_q_exp(struct queue *o)
   if (o->quantum > 0)
     panic("queue quantum is greater than zero\n");
 
+  int found = 0;
+
   for (int i = o->set_idx + 1; i < LEVELS; i++)
   {
     struct queue *d = &queues[I_QUEUE(act_set, i)];
@@ -243,8 +245,16 @@ void level_q_exp(struct queue *o)
       transfer_runnable(o, d);
       transfer_sleep(o, d);
       transfer_running(o, d);
+      found = 1;
       break;
     }
+  }
+
+  if (!found){
+    struct queue *d = &queues[I_QUEUE(act_set, MQSS_STARTING_LEVEL)];
+    transfer_runnable(o, d);
+    transfer_sleep(o, d);
+    transfer_running(o, d);
   }
 
   o->quantum = MQSS_LEVEL_QUANTUM;
