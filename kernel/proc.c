@@ -296,7 +296,6 @@ void proc_q_exp(struct proc *p)
 }
 
 void scheduler_mqss(){
-  printf("entering the scheduler\n");
   struct proc *p;
   struct queue *q, *end;
   struct cpu *c = mycpu();
@@ -469,7 +468,7 @@ mqss_fork(void)
       np->ofile[i] = filedup(p->ofile[i]);
   np->cwd = idup(p->cwd);
 
-  printf("%s, %s\n", np->name, p->name);
+  // printf("%s, %s\n", np->name, p->name);
   safestrcpy(np->name, p->name, sizeof(p->name));
 
   pid = np->pid;
@@ -492,7 +491,7 @@ mqss_fork(void)
   release(&np->lock);
   release(&act_set_lock);
 
-  printf("finished forking\n");
+  // printf("finished forking\n");
   return pid;
 }
 // ------- mqss ----------
@@ -775,6 +774,11 @@ wait(uint64 addr)
 void
 scheduler(void)
 {
+  if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0)
+  {
+    printf("Using Policy: %s\n", SCHEDULING_POLICY);
+    scheduler_mqss();
+  }
   struct proc *p;
   struct cpu *c = mycpu();
 
