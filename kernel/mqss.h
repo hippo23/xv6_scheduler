@@ -1,4 +1,4 @@
-#ifndef MQSS_H  // i love sir kevin
+#ifndef MQSS_H  // i love sir kevin - jephthah
 #define MQSS_H
 
 #define LEVELS 6
