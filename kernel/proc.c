@@ -333,9 +333,54 @@ void scheduler_mqss(){
         acquire(&p->lock);
         c->proc = p;
 
-
-        // printf("switching into process: %s, CPU %d\n", p->name, cpuid());
         p->state = RUNNING;
+        struct proc *p2;
+        struct queue q2;
+        for (int ac = 0; ac < 2; ac++)
+        {
+          for (int lvl = 0; lvl < LEVELS; lvl++)
+          {
+            q2=queues[I_QUEUE(ac, lvl)];
+            char *str_act_set = "active";
+            if (ac)
+            {
+              str_act_set = "expired";
+            }
+            printf("%d|%s|%d(%d)", ticks, str_act_set, lvl, queues[I_QUEUE(ac, lvl)].quantum);
+            for (int pi = 0; pi < 64; pi++)
+            {
+              p2=q2.queue[pi];
+              if (!p2) break;
+              if (p2->pid == 0 && pi > 0) {
+                break;
+              }
+              printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->quantum);
+            }
+            printf("\n");
+
+          }
+        }
+        printf("\n");
+
+        
+  // struct proc *p;
+  // acquire(&tickslock);
+  // ticks++;
+  // wakeup(&ticks);
+
+  // // disable all other expiring operations / change set operations
+  // acquire(&act_set_lock);
+  // acquire(&schedlog_lk);
+  // if ((p = myproc()) != 0){
+  //   printf("CPU %d: ", cpuid());
+  //   printf("%d | %d | %d (%d), [%d] %s : %d (%d)\n", ticks, act_set, p->rlevel, queues[I_QUEUE(act_set, p->rlevel)].quantum, p->pid, p->name, p->state, p->quantum);
+  //   schedlog_ctr--;
+  // }
+  // release(&schedlog_lk);
+  // release(&act_set_lock);
+
+  // release(&tickslock);
+
         swtch(&c->context, &p->context);
         // printf("switching out of process: %s, CPU %d\n", p->name, cpuid());
 

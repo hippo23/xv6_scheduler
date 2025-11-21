@@ -105,3 +105,12 @@ sys_shutdown(void)
   (*(volatile uint32 *) 0x100000) = 0x5555;
   return 0;
 }
+
+
+uint64
+sys_schedlog(void)
+{
+  int schedlog_ticks;
+  argint(0, &schedlog_ticks);
+  return 0;
+}

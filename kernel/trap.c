@@ -219,23 +219,12 @@ kerneltrap()
 void
 clockintr()
 {
-  struct proc *p;
-  acquire(&tickslock);
-  ticks++;
-  wakeup(&ticks);
-
-  // disable all other expiring operations / change set operations
-  acquire(&act_set_lock);
-  acquire(&schedlog_lk);
-  if ((p = myproc()) != 0){
-    printf("CPU %d: ", cpuid());
-    printf("%d | %d | %d (%d), [%d] %s : %d (%d)\n", ticks, act_set, p->rlevel, queues[I_QUEUE(act_set, p->rlevel)].quantum, p->pid, p->name, p->state, p->quantum);
-    schedlog_ctr--;
+  if(cpuid() == 0){
+    acquire(&tickslock);
+    ticks++;
+    wakeup(&ticks);
+    release(&tickslock);
   }
-  release(&schedlog_lk);
-  release(&act_set_lock);
-
-  release(&tickslock);
 
   // ask for the next timer interrupt. this also clears
   // the interrupt request. 1000000 is about a tenth
