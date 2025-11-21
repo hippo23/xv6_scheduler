@@ -13,3 +13,6 @@ PHASE 1 DOCUMENTATION
 
 [user/usys.pl]
     + added line for entry("schedlog");
+
+[user/proc.c]
+    + added printing for schedlog syscall
