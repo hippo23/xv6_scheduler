@@ -354,7 +354,6 @@ void scheduler_mqss(){
 
           }
         }
-        printf("\n");
 
         p = dequeue(q);
         release(&q->lock);
@@ -382,7 +381,9 @@ void scheduler_mqss(){
 
   // release(&tickslock);
 
+        printf("--------- process activity -------------\n");
         swtch(&c->context, &p->context);
+        printf("----------------------------------------\n");
         // printf("switching out of process: %s, CPU %d\n", p->name, cpuid());
 
         c->proc = 0;
@@ -422,7 +423,7 @@ mqss_wakeup(void *chan)
     if(p != myproc()){
       acquire(&p->lock);
       if(p->state == SLEEPING && p->chan == chan) {
-        // printf("waking up %s\n", p->name);
+        printf("waking up %s\n", p->name);
         p->state = RUNNABLE;
         struct queue *q = &queues[p->slevel];
         acquire(&q->lock);
@@ -444,7 +445,6 @@ mqss_kill(int pid)
     if(p->pid == pid){
       p->killed = 1;
       if(p->state == SLEEPING){
-        // Wake process from sleep().
         p->state = RUNNABLE;
         struct queue *q = &queues[p->slevel];
         acquire(&q->lock);
@@ -484,6 +484,7 @@ mqss_userinit(void)
 int
 mqss_fork(void)
 {
+  printf("Starting to fork\n");
   int i, pid;
   struct proc *np;
   struct proc *p = myproc();
@@ -537,7 +538,7 @@ mqss_fork(void)
   release(&np->lock);
   release(&act_set_lock);
 
-  // printf("finished forking\n");
+  printf("Finished forking\n");
   return pid;
 }
 // ------- mqss ----------
@@ -958,6 +959,8 @@ sleep(void *chan, struct spinlock *lk)
   // Go to sleep.
   p->chan = chan;
   p->state = SLEEPING;
+
+  printf("going to sleep: %s\n", p->name);
 
   sched();
 
