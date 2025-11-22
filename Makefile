@@ -141,6 +141,8 @@ UPROGS=\
 	$U/_zombie\
 	$U/_shutdown\
 	$U/_test_cpu\
+	$U/_test\
+	$U/_lab2\
 	
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)

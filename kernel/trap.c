@@ -193,7 +193,9 @@ kerneltrap()
     {
       level_q_exp(q);
     } else {
+      acquire(&q->lock);
       q->quantum--;
+      release(&q->lock);
     }
 
     acquire(&p->lock);

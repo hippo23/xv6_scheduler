@@ -328,12 +328,6 @@ void scheduler_mqss(){
 
       if (q->qr != q->qw)
       {
-        p = dequeue(q);
-        release(&q->lock);
-        acquire(&p->lock);
-        c->proc = p;
-
-        p->state = RUNNING;
         struct proc *p2;
         struct queue q2;
         for (int ac = 0; ac < 2; ac++)
@@ -347,9 +341,9 @@ void scheduler_mqss(){
               str_act_set = "expired";
             }
             printf("%d|%s|%d(%d)", ticks, str_act_set, lvl, queues[I_QUEUE(ac, lvl)].quantum);
-            for (int pi = 0; pi < 64; pi++)
+            for (int pi = q2.qr; pi < q2.qw; pi++)
             {
-              p2=q2.queue[pi];
+              p2=q2.queue[pi % 64];
               if (!p2) break;
               if (p2->pid == 0 && pi > 0) {
                 break;
@@ -361,6 +355,13 @@ void scheduler_mqss(){
           }
         }
         printf("\n");
+
+        p = dequeue(q);
+        release(&q->lock);
+        acquire(&p->lock);
+        c->proc = p;
+
+        p->state = RUNNING;
 
         
   // struct proc *p;
