@@ -198,8 +198,9 @@ void transfer_running(struct queue *o, struct queue *d)
     acquire(&d->lock);
     if (p->state == RUNNING && p->rlevel == o->set_idx)
     {
-      p->rlevel = d->set_idx;
       p->quantum = MQSS_PROC_QUANTUM;
+      p->level_exp = 1;
+      enqueue(p, d);
     }
     release(&d->lock);
     release(&o->lock);
