@@ -90,29 +90,41 @@ usertrap(void)
     acquire(&act_set_lock);
 
     struct proc *p = myproc();
-    struct queue *q = &queues[I_QUEUE(act_set, p->rlevel)];
+    struct queue *q;
+    q = &queues[I_QUEUE(act_set, p->rlevel)];
 
-    if (q->quantum == 0)
-    {
-      printf("level expired: %d\n", q->abs_idx);
-      level_q_exp(q);
+    // if this running process's level did not expire
+    // from the tick of some other process, we just check as usual
+    if (!p->level_exp){
+      if (q->quantum == 0)
+      {
+        level_q_exp(q);
+      } else {
+        acquire(&q->lock);
+        q->quantum--;
+        release(&q->lock);
+      }
+
+      acquire(&p->lock);
+      if (p->quantum == 0)
+      {
+        proc_q_exp(p);
+        release(&p->lock);
+        release(&act_set_lock);
+        yield();
+      } else {
+        p->quantum--;
+        release(&p->lock);
+        release(&act_set_lock);
+      }
+    // if it did, we just yield immediately
     } else {
-      acquire(&q->lock);
-      q->quantum--;
-      release(&q->lock);
-    }
-
-    acquire(&p->lock);
-    if (p->quantum == 0)
-    {
-      proc_q_exp(p);
-      release(&p->lock);
+      // we don't need the process lock because we already
+      // have the active set lock, no other process, queue, or set
+      // expirations will take place
+      p->level_exp = 0;
       release(&act_set_lock);
       yield();
-    } else {
-      p->quantum--;
-      release(&p->lock);
-      release(&act_set_lock);
     }
   }
 
