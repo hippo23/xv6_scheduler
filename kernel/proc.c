@@ -1,3 +1,4 @@
+#include "mqss.h"
 #include "types.h"
 #include "param.h"
 #include "memlayout.h"
@@ -226,6 +227,10 @@ void change_set()
     transfer_queue(o, d);
   }
 
+  acquire(&d->lock);
+  d->quantum = MQSS_LEVEL_QUANTUM;
+  release(&d->lock);
+
   act_set = !act_set;
 }
 
@@ -240,6 +245,7 @@ void level_q_exp(struct queue *o)
   for (int i = o->set_idx + 1; i < LEVELS; i++)
   {
     struct queue *d = &queues[I_QUEUE(act_set, i)];
+    printf("checking queue %d\n", d->set_idx);
     if (d->quantum > 0)
     {
       transfer_runnable(o, d);

@@ -94,6 +94,7 @@ usertrap(void)
 
     if (q->quantum == 0)
     {
+      printf("level expired: %d\n", q->abs_idx);
       level_q_exp(q);
     } else {
       acquire(&q->lock);
@@ -191,6 +192,7 @@ kerneltrap()
 
     if (q->quantum == 0)
     {
+      printf("level expired: %d\n", q->abs_idx);
       level_q_exp(q);
     } else {
       acquire(&q->lock);

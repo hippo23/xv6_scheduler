@@ -141,7 +141,10 @@ UPROGS=\
 	$U/_zombie\
 	$U/_shutdown\
 	$U/_test_cpu\
-	$U/_test\
+	$U/_test_io\
+	$U/_tfc\
+	$U/_tfi\
+	$U/_tback\
 	$U/_lab2\
 	
 fs.img: mkfs/mkfs README $(UPROGS)
