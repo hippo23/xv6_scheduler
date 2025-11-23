@@ -270,7 +270,6 @@ void level_q_exp(struct queue *o)
       acquire(&d->lock);
       transfer_runnable(o, d);
       transfer_running(o, d);
-      print_queue(d);
       release(&d->lock);
       found = 1;
       break;
@@ -609,11 +608,9 @@ mqss_wait(uint64 addr)
 
           havekids = 1;
           if(pp->state == ZOMBIE){
-            // Found one.
             pid = pp->pid;
             if(addr != 0 && copyout(p->pagetable, addr, (char *)&pp->xstate,
                                     sizeof(pp->xstate)) < 0) {
-              // printf("wait returns an error\n");
               release(&pp->lock);
               release(&q->lock);
               release(&wait_lock);
@@ -632,13 +629,11 @@ mqss_wait(uint64 addr)
     }
 
     if(!havekids || killed(p)){
-      // printf("wait returns an error\n");
       release(&wait_lock);
       return -1;
     }
     
     sleep(p, &wait_lock);  //DOC: wait-sleep
-    // printf("%s [%d] woke up\n", p->name, p->pid);
   }
 }
 // ------- mqss ----------
@@ -761,11 +756,29 @@ proc_freepagetable(pagetable_t pagetable, uint64 sz)
   uvmfree(pagetable, sz);
 }
 
-// Set up first user process.
+void
+vanilla_userinit(void)
+{
+  struct proc *p;
+
+  p = allocproc();
+  initproc = p;
+  
+  p->cwd = namei("/");
+
+  p->state = RUNNABLE;
+
+  release(&p->lock);
+}
+
 void
 userinit(void)
 {
-  mqss_userinit();
+  if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0){
+    mqss_userinit();
+  } else {
+    vanilla_userinit(); 
+  }
 }
 
 int
@@ -786,7 +799,11 @@ shrinkproc(int n)
 int
 fork(void)
 {
-  return mqss_fork();
+  if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0){
+    return mqss_fork();
+  } else {
+    return fork();
+  }
 }
 
 void
@@ -841,10 +858,60 @@ exit(int status)
   panic("zombie exit");
 }
 
+int vanilla_wait(uint64 addr)
+{
+  struct proc *pp;
+  int havekids, pid;
+  struct proc *p = myproc();
+
+  acquire(&wait_lock);
+
+  for(;;){
+    // Scan through table looking for exited children.
+    havekids = 0;
+    for(pp = proc; pp < &proc[NPROC]; pp++){
+      if(pp->parent == p){
+        // make sure the child isn't still in exit() or swtch().
+        acquire(&pp->lock);
+
+        havekids = 1;
+        if(pp->state == ZOMBIE){
+          // Found one.
+          pid = pp->pid;
+          if(addr != 0 && copyout(p->pagetable, addr, (char *)&pp->xstate,
+                                  sizeof(pp->xstate)) < 0) {
+            release(&pp->lock);
+            release(&wait_lock);
+            return -1;
+          }
+          freeproc(pp);
+          release(&pp->lock);
+          release(&wait_lock);
+          return pid;
+        }
+        release(&pp->lock);
+      }
+    }
+
+    // No point waiting if we don't have any children.
+    if(!havekids || killed(p)){
+      release(&wait_lock);
+      return -1;
+    }
+    
+    // Wait for a child to exit.
+    sleep(p, &wait_lock);  //DOC: wait-sleep
+  }
+}
+
 int
 wait(uint64 addr)
 {
-  return mqss_wait(addr);
+  if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0){
+    return mqss_wait(addr);
+  } else {
+    return vanilla_wait(addr);
+  }
 }
 
 void
@@ -913,8 +980,6 @@ yield(void)
   release(&p->lock);
 }
 
-// A fork child's very first scheduling by scheduler()
-// will swtch to forkret.
 void
 forkret(void)
 {
@@ -922,28 +987,20 @@ forkret(void)
   static int first = 1;
   struct proc *p = myproc();
 
-  // Still holding p->lock from scheduler.
   release(&p->lock);
 
   if (first) {
-    // File system initialization must be run in the context of a
-    // regular process (e.g., because it calls sleep), and thus cannot
-    // be run from main().
     fsinit(ROOTDEV);
 
     first = 0;
-    // ensure other cores see first=0.
     __sync_synchronize();
 
-    // We can invoke exec() now that file system is initialized.
-    // Put the return value (argc) of exec into a0.
     p->trapframe->a0 = exec("/init", (char *[]){ "/init", 0 });
     if (p->trapframe->a0 == -1) {
       panic("exec");
     }
   }
 
-  // return to user space, mimicing usertrap()'s return.
   prepare_return();
   uint64 satp = MAKE_SATP(p->pagetable);
   uint64 trampoline_userret = TRAMPOLINE + (userret - trampoline);
@@ -970,15 +1027,60 @@ sleep(void *chan, struct spinlock *lk)
 }
 
 void
+vanilla_wakeup(void *chan)
+{
+ struct proc *p;
+
+  for(p = proc; p < &proc[NPROC]; p++) {
+    if(p != myproc()){
+      acquire(&p->lock);
+      if(p->state == SLEEPING && p->chan == chan) {
+        p->state = RUNNABLE;
+      }
+      release(&p->lock);
+    }
+  }
+}
+
+void
 wakeup(void *chan)
 {
-  mqss_wakeup(chan);
+  if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0){
+    mqss_wakeup(chan);
+  } else {
+    vanilla_wakeup(chan);
+  }
+}
+
+int
+vanilla_kill(int pid)
+{
+  struct proc *p;
+
+  for(p = proc; p < &proc[NPROC]; p++){
+    acquire(&p->lock);
+    if(p->pid == pid){
+      p->killed = 1;
+      if(p->state == SLEEPING){
+        // Wake process from sleep().
+        p->state = RUNNABLE;
+      }
+      release(&p->lock);
+      return 0;
+    }
+    release(&p->lock);
+  }
+  return -1;
 }
 
 int
 kill(int pid)
 {
-  return mqss_kill(pid);
+  if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0){
+    return mqss_kill(pid);
+  } else {
+    return vanilla_kill(pid);
+  }
 }
 
 void
