@@ -26,9 +26,13 @@ PHASE 1 DOCUMENTATION
 
     + added mqss scheduling branch
 
-[kernel/proc.h]
     + added process quantum
     + added next process in fifo linked list
+
+    + updated mqss_dequeue to deq from middle
+    + updated mqss_enqueue to not enqueue existing procs
+    + added schedlog printing to scheduler and decrementing of schedlog_ticks
+
 
 
 [Makefile]
@@ -36,3 +40,22 @@ PHASE 1 DOCUMENTATION
         needed to escape the quotes so the shell doesnt eat them
         it works rn but if you try to change the scheduling policy you need to run make clean again
         not sure if that means the implementation is wrong,,
+
+
+[user/user.h]
+    + added schedlog definition
+
+[user/usys.pl]
+    + added schedlog definition
+
+[kernel/syscall.c]
+    + added schedlog to list of possible syscalls
+
+[kernel/syscall.h]
+    + added SYS_schedlog as syscall 24
+
+[kernel/defs.h]
+    + added void mqss_enqueue, mqss_dequeue, and schedlog_ticks;
+
+[kernel/sysproc.c]
+    + added sys_schedlog handling (updates schedlog_ticks)

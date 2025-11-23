@@ -23,6 +23,7 @@ char* sbrk(int);
 int sleep(int);
 int uptime(void);
 int shutdown(void);
+int schedlog(int);
 
 // ulib.c
 int stat(const char*, struct stat*);

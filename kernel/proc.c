@@ -23,6 +23,7 @@ struct proc *run_q_head = 0;
 struct proc *run_q_tail = 0;
 int run_q_len = 0;
 struct spinlock mqss_lock;    // lock protecting the run queue itself
+int schedlog_ticks = 0;
 
 extern char trampoline[]; // trampoline.S
 
@@ -445,22 +446,20 @@ scheduler(void)
       intr_on();
       intr_off();   // idk i just copied rr for this one
       
-      struct proc *p = 0; // default 0
+      struct proc *p=0;
 
-      acquire(&mqss_lock);
+      // dequeue because if it returns to the scheduler it will be dequeued anyway
       struct proc* current = run_q_head; //  used to step thru queue
-      struct proc* prev = run_q_head;
       while (current) {
         if (current->state == RUNNABLE) {
-          p = mqss_dequeue(prev, current);
+          p = current;
           break;
         }
-        prev = current;
         current = current->run_q_next;
       }
-      release(&mqss_lock);
 
-      if(!p) {
+      if(!p)
+      {
         asm volatile("wfi");
         continue;     // nothing runnable rn, i just took this from rr
       }
@@ -470,19 +469,51 @@ scheduler(void)
       p->state = RUNNING;
       c->proc = p;
 
+      if (schedlog_ticks > 0) // if there are ticks remaining
+      {
+        struct proc *p2;
+        printf("%d|active|0(0)", ticks);
+        p2=run_q_head;
+        while (p2)
+        {
+          printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->mqss_quantum_left);
+          p2=p2->run_q_next;
+        }
+
+        printf("\n");
+        schedlog_ticks--;
+      }
+  
       swtch(&c->context, &p->context);
 
+      p->mqss_quantum_left--; // reduce quantum per tick (counter interrupt)
+      
+      c->proc = 0;
 
       
-      // it should be done running once it comes back from swtch right
-      c->proc = 0;
-      
+      // dequeue since control is back to scheduler
+      acquire(&mqss_lock);
+      current = run_q_head; //  used to step thru queue
+      struct proc* prev = run_q_head;//  used to step thru queue
+      while (current) {
+        if (current->pid == p->pid) {
+          p = mqss_dequeue(prev, current);
+          break;
+        }
+        prev = current;
+        current = current->run_q_next;
+      }
+      release(&mqss_lock);
+
       // replenish and requeue if exhausted
-      if(p->state == RUNNABLE){
-        if(p->mqss_quantum_left <= 0){
+      if(p->state == RUNNABLE || p->state == SLEEPING){
+        // this only works for phase 1!!!
+        // for other phases, if proc quantum <= 0, enqueue in diff level
+        // i.e. we only re-enqueue if there is quantum left
+        if(p->mqss_quantum_left <= 0){ 
           p->mqss_quantum_left = MQSS_PROC_QUANTUM;
         }
-        mqss_enqueue(p);
+        mqss_enqueue(p); // p should be the same dequeued process so put it back
       }
       release(&p->lock);
     }
@@ -757,6 +788,17 @@ procdump(void)
 // enqueues in a fifo manner
 void mqss_enqueue(struct proc* p) {
   acquire(&mqss_lock);
+
+  // don't enqueue it if it's already in the queue (avoid circular linked list)
+  struct proc *current = run_q_head;
+  while(current) {
+    if (current->pid == p->pid) {
+      release(&mqss_lock);
+      return;
+    }
+    current = current->run_q_next;
+  }
+
 
   p->run_q_next = 0;
 

@@ -105,3 +105,14 @@ sys_shutdown(void)
   (*(volatile uint32 *) 0x100000) = 0x5555;
   return 0;
 }
+
+
+uint64
+sys_schedlog(void)
+{
+  int schedticks;
+  argint(0, &schedticks);
+  if (schedticks)
+    schedlog_ticks = schedticks + 1; // adding 1 since it is 0-indexed and will end up printing schedticks - 1
+  return 0;
+}

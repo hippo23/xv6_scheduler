@@ -103,6 +103,7 @@ int             either_copyin(void *dst, int user_src, uint64 src, uint64 len);
 void            procdump(void);
 void            mqss_enqueue(struct proc*);
 struct proc*    mqss_dequeue(struct proc* prev, struct proc* p);
+extern int      schedlog_ticks;
 
 // swtch.S
 void            swtch(struct context*, struct context*);
