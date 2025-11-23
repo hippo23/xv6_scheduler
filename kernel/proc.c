@@ -8,8 +8,7 @@
 
 struct cpu cpus[NCPU];
 
-struct proc proc[NPROC];
-struct proc exp_proc[NPROC];
+struct proc proc[NPROC*2];
 
 struct proc *initproc;
 
@@ -50,7 +49,7 @@ proc_mapstacks(pagetable_t kpgtbl)
 {
   struct proc *p;
   
-  for(p = proc; p < &proc[NPROC]; p++) {
+  for(p = proc; p < &proc[NPROC*2]; p++) {
     char *pa = kalloc();
     if(pa == 0)
       panic("kalloc");
@@ -68,7 +67,7 @@ procinit(void)
   initlock(&pid_lock, "nextpid");
   initlock(&wait_lock, "wait_lock");
   initlock(&mqss_lock, "mqss_runqueue");
-  for(p = proc; p < &proc[NPROC]; p++) {
+  for(p = proc; p < &proc[NPROC*2]; p++) {
       initlock(&p->lock, "proc");
       p->state = UNUSED;
       p->kstack = KSTACK((int) (p - proc));
@@ -130,10 +129,11 @@ allocproc(void)
   if (!strncmp(SCHEDULING_POLICY, "MQSS", 4)) 
   {
     if (run_q_len >= NPROC) {
-      if (exp_q_len >= NPROC)
-        return 0;
+      if (exp_q_len >= NPROC){
+        printf("\nfailed cuz of no space\n");
+        return 0;}
         
-      for(p = proc; p < &exp_proc[NPROC]; p++) {
+      for(p = &proc[NPROC]; p < &proc[NPROC*2]; p++) {
         acquire(&p->lock);
         if(p->state == UNUSED) {
           goto found;
@@ -141,6 +141,7 @@ allocproc(void)
           release(&p->lock);
         }
       }
+      printf("\nno unused found in expired set\n");
     }
     for(p = proc; p < &proc[NPROC]; p++) {
       acquire(&p->lock);
@@ -150,6 +151,8 @@ allocproc(void)
         release(&p->lock);
       }
     }
+    printf("\nno unused found in active set\n");
+
     
   } else
   {
@@ -162,6 +165,7 @@ allocproc(void)
       }
     }
   }
+  printf("\nfailed naturally\n");
   return 0;
 
 found:
@@ -193,7 +197,7 @@ found:
   p->context.ra = (uint64)forkret;
   p->context.sp = p->kstack + PGSIZE;
 
-  if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0 && run_q_len < NPROC) {
+  if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0) {
     if (run_q_len < NPROC) {
       mqss_enqueue(p);
     } else {
@@ -361,7 +365,7 @@ reparent(struct proc *p)
 {
   struct proc *pp;
 
-  for(pp = proc; pp < &proc[NPROC]; pp++){
+  for(pp = proc; pp < &proc[NPROC*2]; pp++){
     if(pp->parent == p){
       pp->parent = initproc;
       wakeup(initproc);
@@ -428,7 +432,7 @@ wait(uint64 addr)
   for(;;){
     // Scan through table looking for exited children.
     havekids = 0;
-    for(pp = proc; pp < &proc[NPROC]; pp++){
+    for(pp = proc; pp < &proc[NPROC*2]; pp++){
       if(pp->parent == p){
         // make sure the child isn't still in exit() or swtch().
         acquire(&pp->lock);
@@ -499,8 +503,22 @@ scheduler(void)
 
       if(!p)
       {
-        // check if expired set has items
-        // if it has items then move them to the active set and continue
+        // check if expired set has items and move them to active set if they exist
+        struct proc *prev = &proc[NPROC];
+        for (struct proc *p2 = &proc[NPROC]; p2 < &proc[NPROC*2]; p2++) {
+          if (run_q_len >= NPROC)
+            break;
+          if (p2->state == UNUSED)
+            continue;
+          mqss_exp_dequeue(prev, p2);
+          mqss_enqueue(p2);
+          prev=p2;
+        }
+
+        // continue if active set now has runnable items
+        if (run_q_len) {
+          continue;
+        }
 
         asm volatile("wfi");
         continue;// nothing runnable rn, i just took this from rr
@@ -511,11 +529,12 @@ scheduler(void)
       p->state = RUNNING;
       c->proc = p;
 
-      if (schedlog_ticks > 0) // if there are ticks remaining
+      if (schedlog_ticks == 0) // if there are ticks remaining
       {
         struct proc *p2;
         printf("%d|active|0(0)", ticks);
         p2=run_q_head;
+
         while (p2)
         {
           printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->mqss_quantum_left);
@@ -523,7 +542,17 @@ scheduler(void)
         }
 
         printf("\n");
-        schedlog_ticks--;
+
+        printf("%d|expired|0(0)", ticks);
+        p2=exp_q_head;
+        while (p2)
+        {
+          printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->mqss_quantum_left);
+          p2=p2->run_q_next;
+        }
+        printf("\n");
+
+        // schedlog_ticks--;
       }
   
       swtch(&c->context, &p->context);
@@ -709,7 +738,7 @@ wakeup(void *chan)
 {
   struct proc *p;
 
-  for(p = proc; p < &proc[NPROC]; p++) {
+  for(p = proc; p < &proc[NPROC*2]; p++) {
     if(p != myproc()){
       acquire(&p->lock);
       if(p->state == SLEEPING && p->chan == chan) {
@@ -917,7 +946,7 @@ struct proc* mqss_dequeue(struct proc* prev, struct proc* p) {
 }
 
 // assume that parent has acquired mqss_lock!
-struct proc* mqss_dequeue(struct proc* prev, struct proc* p) {
+struct proc* mqss_exp_dequeue(struct proc* prev, struct proc* p) {
   if (!holding(&mqss_lock))
     panic("attempt to dequeue without holding mqss_lock");
 
