@@ -211,6 +211,7 @@ void transfer_runnable(struct queue *o, struct queue *d, int reset)
 
       acquire(&d->lock);
       acquire(&p->lock);
+      remove_queue(o, p);
       enqueue(p, d);
       release(&p->lock);
       release(&d->lock);
@@ -274,7 +275,7 @@ void change_set()
   if (!holding(&act_set_lock))
     panic("change_set: should be holding act_set_lock");
 
-  struct queue *d, *o;
+  struct queue *o;
   
   for (int i = 0; i < LEVELS; i++)
   {
@@ -419,35 +420,35 @@ void scheduler_mqss(){
 
       if ((p = dequeue(q)) != 0)
       {
-        // struct proc *p2;
-        // struct queue q2;
-        // printf("------------ current state of queue --------------\n");
-        // for (int ac = 0; ac < 2; ac++)
-        // {
-        //   for (int lvl = 0; lvl < LEVELS; lvl++)
-        //   {
-        //     q2=queues[I_QUEUE(ac, lvl)];
-        //     char *str_act_set = "active";
-        //     if (ac)
-        //     {
-        //       str_act_set = "expired";
-        //     }
-        //     printf("%d|%s|%d(%d)", ticks, str_act_set, lvl, queues[I_QUEUE(ac, lvl)].quantum);
-        //     for (struct queue_node *pi = q2.head; pi != 0; pi = pi->next)
-        //     {
-        //       p2=pi->proc;
-        //       if (p2->pid == 0 && pi > 0) {
-        //         break;
-        //       }
-        //       printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->quantum);
-        //     }
+        struct proc *p2;
+        struct queue q2;
+        printf("------------ current state of queue --------------\n");
+        for (int ac = 0; ac < 2; ac++)
+        {
+          for (int lvl = 0; lvl < LEVELS; lvl++)
+          {
+            q2=queues[I_QUEUE(ac, lvl)];
+            char *str_act_set = "active";
+            if (ac)
+            {
+              str_act_set = "expired";
+            }
+            printf("%d|%s|%d(%d)", ticks, str_act_set, lvl, queues[I_QUEUE(ac, lvl)].quantum);
+            for (struct queue_node *pi = q2.head; pi != 0; pi = pi->next)
+            {
+              p2=pi->proc;
+              if (p2->pid == 0 && pi > 0) {
+                break;
+              }
+              printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->quantum);
+            }
 
-        //     if (q2.tail)
-        //       printf("| TAIL: %d ", q2.tail->proc->pid);
-        //     printf("\n");
+            if (q2.tail)
+              printf("| TAIL: %d ", q2.tail->proc->pid);
+            printf("\n");
 
-        //   }
-        // }
+          }
+        }
 
         c->proc = p;
         p->state = RUNNING;
@@ -672,6 +673,7 @@ mqss_wait(uint64 addr)
 int
 priofork(int priority)
 {
+  printf("starting priofork\n");
   if (priority >= LEVELS)
     panic("priofork: priority is not a valid value\n");
 
@@ -727,7 +729,7 @@ priofork(int priority)
 
   release(&act_set_lock);
 
-  // printf("finished forking\n");
+  printf("finished priofork\n");
   return pid;
 }
 // ------- mqss ----------

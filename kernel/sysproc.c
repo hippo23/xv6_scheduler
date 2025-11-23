@@ -118,5 +118,7 @@ sys_schedlog(void)
 uint64
 sys_priofork(void)
 {
-  return 0;
+  int priority;
+  argint(0, &priority);
+  return priofork(priority);
 }
