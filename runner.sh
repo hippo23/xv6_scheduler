@@ -20,7 +20,6 @@ for policy in "${POLICIES[@]}"; do
     echo "Priming with throwaway run..."
     CPUS=1 make qemu <<< "exit" > /dev/null
 
-    # for each user program
     for prog in "${PROGRAMS[@]}"; do
         echo "Running program: $prog under $policy"
 
