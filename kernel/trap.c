@@ -91,38 +91,47 @@ usertrap(void)
 
     struct proc *p = myproc();
     struct queue *q;
-    q = &queues[I_QUEUE(act_set, p->rlevel)];
 
-    // if this running process's level did not expire
-    // from the tick of some other process, we just check as usual
+    q = &queues[I_QUEUE(act_set, p->rlevel)];
+    // as was explained, if the level expires, it will set level_exp
+    // to tell us that we just have to yield the process
+
+    // if the level is still currently expiring, it must hold the 
+    // level queue lock (which is never changed even when level expires
+    // it is only set when a process is about to run). Such that either
+    // this currently running process expires the level first or something
+    // else will
+    acquire(&q->lock);
     if (!p->level_exp){
       if (q->quantum == 0)
       {
         level_q_exp(q);
       } else {
-        acquire(&q->lock);
         q->quantum--;
-        release(&q->lock);
       }
 
-      acquire(&p->lock);
       if (p->quantum == 0)
       {
-        proc_q_exp(p);
-        release(&p->lock);
+        proc_q_exp(q, p);
+        release(&q->lock);
         release(&act_set_lock);
         yield();
       } else {
+        acquire(&p->lock);
         p->quantum--;
         release(&p->lock);
+        release(&q->lock);
         release(&act_set_lock);
       }
     // if it did, we just yield immediately
     } else {
-      // we don't need the process lock because we already
-      // have the active set lock, no other process, queue, or set
-      // expirations will take place
+      // level expired and the process has already been
+      // properly enqueued
       p->level_exp = 0;
+      acquire(&p->lock);
+      remove_queue(q, p);
+      release(&p->lock);
+      release(&q->lock);
       release(&act_set_lock);
       yield();
     }
@@ -195,34 +204,50 @@ kerneltrap()
     panic("kerneltrap");
   }
 
-  // give up the CPU if this is a timer interrupt.
   if(which_dev == 2 && myproc() != 0){
     acquire(&act_set_lock);
 
     struct proc *p = myproc();
-    struct queue *q = &queues[I_QUEUE(act_set, p->rlevel)];
+    struct queue *q;
 
-    if (q->quantum == 0)
-    {
-      printf("level expired: %d\n", q->abs_idx);
-      level_q_exp(q);
+    if (!p->level_exp){
+      q = &queues[I_QUEUE(act_set, p->rlevel)];
+      if (q->quantum == 0)
+      {
+        acquire(&q->lock);
+        level_q_exp(q);
+        release(&q->lock);
+      } else {
+        acquire(&q->lock);
+        q->quantum--;
+        release(&q->lock);
+      }
+
+      if (p->quantum == 0)
+      {
+        printf("process quantum expired\n");
+        // holding the origin lock will ensure that
+        // the level of the process can't expire
+        // while the process expiry is running (hence, rlevel
+        // won't change).
+        acquire(&q->lock);
+        proc_q_exp(q, p);
+        release(&q->lock);
+        release(&act_set_lock);
+        yield();
+      } else {
+        acquire(&p->lock);
+        p->quantum--;
+        release(&p->lock);
+        release(&act_set_lock);
+      }
+    // if it did, we just yield immediately
     } else {
-      acquire(&q->lock);
-      q->quantum--;
-      release(&q->lock);
-    }
-
-    acquire(&p->lock);
-    if (p->quantum == 0)
-    {
-      proc_q_exp(p);
-      release(&p->lock);
+      // level expired and the process has already been
+      // properly enqueued
+      p->level_exp = 0;
       release(&act_set_lock);
       yield();
-    } else {
-      p->quantum--;
-      release(&p->lock);
-      release(&act_set_lock);
     }
   }
 

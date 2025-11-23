@@ -104,8 +104,9 @@ int             either_copyout(int user_dst, uint64 dst, void *src, uint64 len);
 int             either_copyin(void *dst, int user_src, uint64 src, uint64 len);
 void            procdump(void);
 void            level_q_exp(struct queue *);
-void            proc_q_exp(struct proc *);
+void            proc_q_exp(struct queue *, struct proc *);
 void            queueinit(void);
+void            remove_queue(struct queue *, struct proc *);
 
 // swtch.S
 void            swtch(struct context*, struct context*);

@@ -112,17 +112,22 @@ struct proc {
   // this is definitely lock-necessary
   int quantum;
   int level_exp;
+  int idx;
 };
 
 struct queue {
   struct spinlock lock;
-  struct proc *queue[64];
-  // qr and qw are definitely under state
-  int qr;
-  int qw;
-  // same with these two
   int set_idx;
   int abs_idx;
-  // and this
   int quantum;
+  struct queue_node *head;
+  struct queue_node *tail;
+  int size;
+};
+
+struct queue_node {
+  struct spinlock lock;
+  struct proc *proc;
+  struct queue_node *next;
+  struct queue_node *prev;
 };
