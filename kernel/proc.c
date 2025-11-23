@@ -283,7 +283,7 @@ void level_q_exp(struct queue *o)
   }
 
   if (!found){
-    struct queue *d = &queues[I_QUEUE(act_set, MQSS_STARTING_LEVEL)];
+    struct queue *d = &queues[I_QUEUE(!act_set, MQSS_STARTING_LEVEL)];
     acquire(&d->lock);
     transfer_runnable(o, d);
     transfer_running(o, d);
