@@ -182,6 +182,11 @@ void transfer_runnable(struct queue *o, struct queue *d)
   if (!holding(&d->lock))
     panic("transfer_runnable: should be holding destination lock");
 
+  struct queue_node *qn = o->head;
+
+  for (; qn != 0; qn = qn->next)
+    qn->proc->quantum = MQSS_PROC_QUANTUM;
+
   if (d->tail && o->head){
     d->tail->next = o->head;
     o->head->prev = d->tail;
@@ -244,6 +249,7 @@ void change_set()
     o = &queues[I_QUEUE(act_set, i)];
     acquire(&o->lock);
     acquire(&d->lock);
+    o->quantum = MQSS_LEVEL_QUANTUM;
     transfer_queue(o, d);
     release(&d->lock);
     release(&o->lock);
