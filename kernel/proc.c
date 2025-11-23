@@ -537,6 +537,22 @@ scheduler(void)
           // before jumping back to us.
           p->state = RUNNING;
           c->proc = p;
+
+          if (schedlog_ticks > 0) // if there are ticks remaining
+          {
+            struct proc *p2;
+            printf("%d|active|0(0)", ticks);
+            for (p2=proc; p<&proc[NPROC];p2++)
+            {
+              if (p2->state == UNUSED)
+                break;
+              printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->mqss_quantum_left);
+            }
+
+            printf("\n");
+            schedlog_ticks--;
+          }
+
           swtch(&c->context, &p->context);
 
           // Process is done running for now.
