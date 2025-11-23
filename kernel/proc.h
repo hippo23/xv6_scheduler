@@ -113,6 +113,7 @@ struct proc {
   int quantum;
   int level_exp;
   int idx;
+  int start_level;
 };
 
 struct queue {

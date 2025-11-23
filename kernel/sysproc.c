@@ -114,3 +114,9 @@ sys_schedlog(void)
   argint(0, &schedlog_ticks);
   return 0;
 }
+
+uint64
+sys_priofork(void)
+{
+  return 0;
+}

@@ -174,65 +174,99 @@ struct proc *dequeue(struct queue *q)
   return 0;
 }
 
-void transfer_runnable(struct queue *o, struct queue *d)
+void transfer_runnable(struct queue *o, struct queue *d, int reset)
 {
   if (!holding(&o->lock))
     panic("transfer_runnable: should be holding origin lock");
 
-  if (!holding(&d->lock))
-    panic("transfer_runnable: should be holding destination lock");
+  if (!reset){
+    if (!holding(&d->lock))
+      panic("transfer_runnable: should be holding destination lock");
 
-  struct queue_node *qn = o->head;
+    struct queue_node *qn = o->head;
 
-  for (; qn != 0; qn = qn->next)
-    qn->proc->quantum = MQSS_PROC_QUANTUM;
+    for (; qn != 0; qn = qn->next)
+      qn->proc->quantum = MQSS_PROC_QUANTUM;
 
-  if (d->tail && o->head){
-    d->tail->next = o->head;
-    o->head->prev = d->tail;
-    d->tail = o->tail;
-  } else if (o->head) {
-    d->head = o->head;
-    d->tail = o->tail;
-    d->head->prev = 0;
-  }
-
-  o->head = 0;
-  o->tail = 0;
-}
-
-void transfer_running(struct queue *o, struct queue *d)
-{
-  if (!holding(&o->lock))
-    panic("transfer_runnable: should be holding origin lock");
-
-  if (!holding(&d->lock))
-    panic("transfer_runnable: should be holding destination lock");
-
-  struct proc *p;
-  for (p = proc; p < &proc[NPROC]; p++)
-  {
-    acquire(&p->lock);
-    if (p->state == RUNNING && p->rlevel == o->set_idx)
-    {
-      p->quantum = MQSS_PROC_QUANTUM;
-      p->rlevel = d->set_idx;
-      p->level_exp = 1;
+    if (d->tail && o->head){
+      d->tail->next = o->head;
+      o->head->prev = d->tail;
+      d->tail = o->tail;
+    } else if (o->head) {
+      d->head = o->head;
+      d->tail = o->tail;
+      d->head->prev = 0;
     }
-    release(&p->lock);
+
+    o->head = 0;
+    o->tail = 0;
+  } else {
+    // need to enqueue per process
+    struct queue_node *qn = o->head;
+
+    while(qn != 0){
+      struct proc *p = qn->proc;
+      struct queue *d = &queues[I_QUEUE(!act_set, p->start_level)];
+      qn = qn->next;
+
+      acquire(&d->lock);
+      acquire(&p->lock);
+      enqueue(p, d);
+      release(&p->lock);
+      release(&d->lock);
+    }
   }
 }
 
-void transfer_queue(struct queue *o, struct queue *d)
+void transfer_running(struct queue *o, struct queue *d, int reset)
 {
   if (!holding(&o->lock))
     panic("transfer_runnable: should be holding origin lock");
 
-  if (!holding(&d->lock))
-    panic("transfer_runnable: should be holding destination lock");
+  if (!reset){
+    if (!holding(&d->lock))
+      panic("transfer_runnable: should be holding destination lock");
 
-  transfer_runnable(o, d);
-  transfer_running(o, d);
+    struct proc *p;
+    for (p = proc; p < &proc[NPROC]; p++)
+    {
+      acquire(&p->lock);
+      if (p->state == RUNNING && p->rlevel == o->set_idx)
+      {
+        p->quantum = MQSS_PROC_QUANTUM;
+        p->rlevel = d->set_idx;
+        p->level_exp = 1;
+      }
+      release(&p->lock);
+    }
+  } else {
+    struct proc *p;
+    for (p = proc; p < &proc[NPROC]; p++)
+    {
+      acquire(&p->lock);
+      if (p->state == RUNNING && p->rlevel == o->set_idx)
+      {
+        p->quantum = MQSS_PROC_QUANTUM;
+        p->rlevel = p->start_level;
+        p->level_exp = 1;
+      }
+      release(&p->lock);
+    }
+  }
+}
+
+void transfer_queue(struct queue *o, struct queue *d, int reset)
+{
+  if (!holding(&o->lock))
+    panic("transfer_runnable: should be holding origin lock");
+
+  if (!reset){
+    if (!holding(&d->lock))
+      panic("transfer_runnable: should be holding destination lock");
+  }
+
+  transfer_runnable(o, d, reset);
+  transfer_running(o, d, reset);
 }
 
 void change_set()
@@ -241,17 +275,13 @@ void change_set()
     panic("change_set: should be holding act_set_lock");
 
   struct queue *d, *o;
-
-  d = &queues[I_QUEUE(!act_set, MQSS_STARTING_LEVEL)];
   
   for (int i = 0; i < LEVELS; i++)
   {
     o = &queues[I_QUEUE(act_set, i)];
     acquire(&o->lock);
-    acquire(&d->lock);
     o->quantum = MQSS_LEVEL_QUANTUM;
-    transfer_queue(o, d);
-    release(&d->lock);
+    transfer_queue(o, 0, 1);
     release(&o->lock);
   }
 
@@ -274,8 +304,7 @@ void level_q_exp(struct queue *o)
     if (d->quantum > 0)
     {
       acquire(&d->lock);
-      transfer_runnable(o, d);
-      transfer_running(o, d);
+      transfer_queue(o, d, 0);
       release(&d->lock);
       found = 1;
       break;
@@ -283,11 +312,8 @@ void level_q_exp(struct queue *o)
   }
 
   if (!found){
-    struct queue *d = &queues[I_QUEUE(act_set, MQSS_STARTING_LEVEL)];
-    acquire(&d->lock);
-    transfer_runnable(o, d);
-    transfer_running(o, d);
-    release(&d->lock);
+    transfer_runnable(o, 0, 1);
+    transfer_running(o, 0, 1);
   }
 
 
@@ -354,7 +380,7 @@ void proc_q_exp(struct queue *o, struct proc *p)
 
   if (!found) {
     // enqueue in starting of next 
-    struct queue *q = &queues[I_QUEUE(!act_set, MQSS_STARTING_LEVEL)];
+    struct queue *q = &queues[I_QUEUE(!act_set, p->start_level)];
     acquire(&q->lock);
     if (q->quantum > 0)
     {
@@ -642,6 +668,68 @@ mqss_wait(uint64 addr)
     sleep(p, &wait_lock);  //DOC: wait-sleep
   }
 }
+
+int
+priofork(int priority)
+{
+  if (priority >= LEVELS)
+    panic("priofork: priority is not a valid value\n");
+
+  int i, pid;
+  struct proc *np;
+  struct proc *p = myproc();
+
+  if((np = allocproc()) == 0){
+    printf("error with allocation\n");
+    return -1;
+  }
+
+
+  if(uvmcopy(p->pagetable, np->pagetable, p->sz) < 0){
+    printf("error with memory\n");
+    freeproc(np);
+    release(&np->lock);
+    return -1;
+  }
+  np->sz = p->sz;
+
+  *(np->trapframe) = *(p->trapframe);
+
+  np->trapframe->a0 = 0;
+
+  for(i = 0; i < NOFILE; i++)
+    if(p->ofile[i])
+      np->ofile[i] = filedup(p->ofile[i]);
+  np->cwd = idup(p->cwd);
+
+  safestrcpy(np->name, p->name, sizeof(p->name));
+
+  pid = np->pid;
+
+  release(&np->lock);
+  acquire(&wait_lock);
+  np->parent = p;
+  release(&wait_lock);
+
+  acquire(&act_set_lock);
+
+  struct queue *q = &queues[I_QUEUE(act_set, priority)];
+  acquire(&q->lock);
+  acquire(&np->lock);
+  np->state = RUNNABLE;
+  np->quantum = MQSS_PROC_QUANTUM;
+  np->start_level = priority;
+
+  enqueue(np, q);
+
+  release(&np->lock);
+  release(&q->lock);
+
+  release(&act_set_lock);
+
+  // printf("finished forking\n");
+  return pid;
+}
 // ------- mqss ----------
 
 
@@ -674,6 +762,7 @@ procinit(void)
       p->kstack = KSTACK((int) (p - proc));
       p->level_exp = 0;
       p->idx = i;
+      p->start_level = MQSS_STARTING_LEVEL;
 
       // initialize the nodes
       qn = &queue_nodes[i];
