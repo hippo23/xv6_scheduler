@@ -22,6 +22,8 @@
 - `+` added the `mqss_kill` function from lines <--show line here-->
 - `+` added the `mqss_userinit` function from lines <--show line here-->
 - `+` added the `mqss_fork` function from lines <--show line here-->
+- `+` added the `mqss_wait` function from lines <--show line here-->
+- `+` added the `mqss_freeproc` function from lines <--show line here-->
 - `~` modified the `procinit` function
 - `~` modified the `userinit` function
 - `~` modified the `fork` function
@@ -29,9 +31,9 @@
 
 #### [kernel/proc.h]
 
-- `~` modified the `struct proc` definition
 - `+` added a `struct queue` definition
 - `+` added a `struct queue_node` definition
+- `~` modified the `struct proc` definition
 
 #### [kernel/trap.c]
 
@@ -50,3 +52,4 @@
 - `+` added `void proc_q_exp(struct queue *, struct proc *)` in line <--line here-->
 - `+` added `void queueinit(void)` in line <--line here-->
 - `+` added `void remove_queue(struct queue *, struct proc *)` in line <--line here-->
+- `~` modified handling for clock interrupts in lines 

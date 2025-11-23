@@ -59,8 +59,9 @@ usertrap(void)
   if(r_scause() == 8){
     // system call
 
-    if(killed(p))
+    if(killed(p)){
       exit(-1);
+    }
 
     // sepc points to the ecall instruction,
     // but we want to return to the next instruction.
@@ -82,8 +83,9 @@ usertrap(void)
     setkilled(p);
   }
 
-  if(killed(p))
+  if(killed(p)){
     exit(-1);
+  }
 
   // give up the CPU if this is a timer interrupt.
   if(which_dev == 2){
@@ -112,8 +114,23 @@ usertrap(void)
 
       if (p->quantum == 0)
       {
+        // printf("process quantum expired\n");
         proc_q_exp(q, p);
         release(&q->lock);
+        release(&act_set_lock);
+        yield();
+      } else if (p->level_exp) {
+        release(&q->lock);
+        p->level_exp = 0;
+        struct queue *q2 = &queues[I_QUEUE(act_set, p->rlevel)];
+        acquire(&q2->lock);
+        acquire(&p->lock);
+
+        remove_queue(q2, p);
+        enqueue(p, q2);
+
+        release(&p->lock);
+        release(&q2->lock);
         release(&act_set_lock);
         yield();
       } else {
@@ -125,13 +142,18 @@ usertrap(void)
       }
     // if it did, we just yield immediately
     } else {
-      // level expired and the process has already been
-      // properly enqueued
-      p->level_exp = 0;
-      acquire(&p->lock);
-      remove_queue(q, p);
-      release(&p->lock);
+      // level expired, remove from new queue and put it in the back
       release(&q->lock);
+      struct queue *q2 = &queues[I_QUEUE(act_set, p->rlevel)];
+      p->level_exp = 0;
+      acquire(&q2->lock);
+      acquire(&p->lock);
+
+      remove_queue(q2, p);
+      enqueue(p, q2);
+
+      release(&p->lock);
+      release(&q2->lock);
       release(&act_set_lock);
       yield();
     }
@@ -210,42 +232,66 @@ kerneltrap()
     struct proc *p = myproc();
     struct queue *q;
 
+    q = &queues[I_QUEUE(act_set, p->rlevel)];
+    // as was explained, if the level expires, it will set level_exp
+    // to tell us that we just have to yield the process
+
+    // if the level is still currently expiring, it must hold the 
+    // level queue lock (which is never changed even when level expires
+    // it is only set when a process is about to run). Such that either
+    // this currently running process expires the level first or something
+    // else will
+    acquire(&q->lock);
     if (!p->level_exp){
-      q = &queues[I_QUEUE(act_set, p->rlevel)];
       if (q->quantum == 0)
       {
-        acquire(&q->lock);
         level_q_exp(q);
-        release(&q->lock);
       } else {
-        acquire(&q->lock);
         q->quantum--;
-        release(&q->lock);
       }
 
       if (p->quantum == 0)
       {
-        printf("process quantum expired\n");
-        // holding the origin lock will ensure that
-        // the level of the process can't expire
-        // while the process expiry is running (hence, rlevel
-        // won't change).
-        acquire(&q->lock);
+        // printf("process quantum expired\n");
         proc_q_exp(q, p);
         release(&q->lock);
+        release(&act_set_lock);
+        yield();
+      } else if (p->level_exp) {
+        release(&q->lock);
+        p->level_exp = 0;
+        struct queue *q2 = &queues[I_QUEUE(act_set, p->rlevel)];
+        acquire(&q2->lock);
+        acquire(&p->lock);
+
+        remove_queue(q2, p);
+        enqueue(p, q2);
+
+        release(&p->lock);
+        release(&q2->lock);
         release(&act_set_lock);
         yield();
       } else {
         acquire(&p->lock);
         p->quantum--;
         release(&p->lock);
+        release(&q->lock);
         release(&act_set_lock);
       }
     // if it did, we just yield immediately
     } else {
-      // level expired and the process has already been
-      // properly enqueued
+      // level expired, remove from new queue and put it in the back
+      release(&q->lock);
+      struct queue *q2 = &queues[I_QUEUE(act_set, p->rlevel)];
       p->level_exp = 0;
+      acquire(&q2->lock);
+      acquire(&p->lock);
+
+      remove_queue(q2, p);
+      enqueue(p, q2);
+
+      release(&p->lock);
+      release(&q2->lock);
       release(&act_set_lock);
       yield();
     }
