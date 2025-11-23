@@ -9,6 +9,7 @@
 struct cpu cpus[NCPU];
 
 struct proc proc[NPROC];
+struct proc exp_proc[NPROC];
 
 struct proc *initproc;
 
@@ -21,8 +22,16 @@ static void freeproc(struct proc *p);
 // globals to reference later
 struct proc *run_q_head = 0;    
 struct proc *run_q_tail = 0;
+
+struct proc *exp_q_head = 0;    
+struct proc *exp_q_tail = 0;
+
+int exp_q_len = 0;
 int run_q_len = 0;
+
 struct spinlock mqss_lock;    // lock protecting the run queue itself
+struct spinlock mqss_exp_lock;    // lock protecting the expired queue itself
+
 int schedlog_ticks = 0;
 
 extern char trampoline[]; // trampoline.S
@@ -118,13 +127,39 @@ static struct proc*
 allocproc(void)
 {
   struct proc *p;
-
-  for(p = proc; p < &proc[NPROC]; p++) {
-    acquire(&p->lock);
-    if(p->state == UNUSED) {
-      goto found;
-    } else {
-      release(&p->lock);
+  if (!strncmp(SCHEDULING_POLICY, "MQSS", 4)) 
+  {
+    if (run_q_len >= NPROC) {
+      if (exp_q_len >= NPROC)
+        return 0;
+        
+      for(p = proc; p < &exp_proc[NPROC]; p++) {
+        acquire(&p->lock);
+        if(p->state == UNUSED) {
+          goto found;
+        } else {
+          release(&p->lock);
+        }
+      }
+    }
+    for(p = proc; p < &proc[NPROC]; p++) {
+      acquire(&p->lock);
+      if(p->state == UNUSED) {
+        goto found;
+      } else {
+        release(&p->lock);
+      }
+    }
+    
+  } else
+  {
+    for(p = proc; p < &proc[NPROC]; p++) {
+      acquire(&p->lock);
+      if(p->state == UNUSED) {
+        goto found;
+      } else {
+        release(&p->lock);
+      }
     }
   }
   return 0;
@@ -157,6 +192,14 @@ found:
   memset(&p->context, 0, sizeof(p->context));
   p->context.ra = (uint64)forkret;
   p->context.sp = p->kstack + PGSIZE;
+
+  if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0 && run_q_len < NPROC) {
+    if (run_q_len < NPROC) {
+      mqss_enqueue(p);
+    } else {
+      mqss_exp_enqueue(p);
+    }
+  } 
 
   return p;
 }
@@ -239,9 +282,6 @@ userinit(void)
   p->cwd = namei("/");
 
   p->state = RUNNABLE;
-  //if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0) mqss_enqueue(p);
-  // if this is uncommented it panics cuz this function runs before procinit()
-  // which is before the lock for enqueue is initialized
 
   release(&p->lock);
 }
@@ -309,7 +349,6 @@ fork(void)
 
   acquire(&np->lock);
   np->state = RUNNABLE;
-  if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0) mqss_enqueue(np);
   release(&np->lock);
 
   return pid;
@@ -460,8 +499,17 @@ scheduler(void)
 
       if(!p)
       {
-        asm volatile("wfi");
-        continue;     // nothing runnable rn, i just took this from rr
+        current = exp_q_head;
+        while (current) {
+          if (current->state == RUNNABLE) {
+            p = current;
+            break;
+          }
+          current = current->run_q_next;
+        }
+        if (!p)
+          asm volatile("wfi");
+          continue; // nothing runnable rn, i just took this from rr
       }
 
       acquire(&p->lock);
@@ -588,7 +636,6 @@ yield(void)
   struct proc *p = myproc();
   acquire(&p->lock);
   p->state = RUNNABLE;
-  if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0) mqss_enqueue(p);
   sched();
   release(&p->lock);
 }
@@ -673,7 +720,6 @@ wakeup(void *chan)
       acquire(&p->lock);
       if(p->state == SLEEPING && p->chan == chan) {
         p->state = RUNNABLE;
-        if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0) mqss_enqueue(p);
       }
       release(&p->lock);
     }
@@ -695,7 +741,6 @@ kill(int pid)
       if(p->state == SLEEPING){
         // Wake process from sleep().
         p->state = RUNNABLE;
-        if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0) mqss_enqueue(p);
       }
       release(&p->lock);
       return 0;
@@ -805,13 +850,44 @@ void mqss_enqueue(struct proc* p) {
   // if there is a tail process, point its next to the incoming process
   // else, set the global head to incoming process
   if(run_q_tail) {
-    run_q_tail -> run_q_next = p;
+    run_q_tail->run_q_next = p;
   }else {
     run_q_head = p; 
   }
 
   run_q_tail = p;     // always true since fifo
   run_q_len++;
+
+  release(&mqss_lock);
+}
+
+// enqueues in a fifo manner
+void mqss_exp_enqueue(struct proc* p) {
+  acquire(&mqss_lock);
+
+  // don't enqueue it if it's already in the queue (avoid circular linked list)
+  struct proc *current = exp_q_head;
+  while(current) {
+    if (current->pid == p->pid) {
+      release(&mqss_lock);
+      return;
+    }
+    current = current->run_q_next;
+  }
+
+
+  p->run_q_next = 0;
+
+  // if there is a tail process, point its next to the incoming process
+  // else, set the global head to incoming process
+  if(exp_q_tail) {
+    exp_q_tail->run_q_next = p;
+  }else {
+    exp_q_head = p; 
+  }
+
+  exp_q_tail = p;     // always true since fifo
+  exp_q_len++;
 
   release(&mqss_lock);
 }
@@ -842,6 +918,35 @@ struct proc* mqss_dequeue(struct proc* prev, struct proc* p) {
   p->run_q_next = 0;    // free pointer
 
   run_q_len--;
+
+  return p;
+}
+
+// assume that parent has acquired mqss_lock!
+struct proc* mqss_dequeue(struct proc* prev, struct proc* p) {
+  if (!holding(&mqss_lock))
+    panic("attempt to dequeue without holding mqss_lock");
+
+  // this only happens if p is run_q_head
+  if (prev == p) {
+    exp_q_head = p->run_q_next;   // cycle to next proc in queue, possibly void
+
+    // if there was no next proc, set the tail to 0 as well
+    if(!exp_q_head) {
+      exp_q_tail = 0;
+    }
+  } else {
+    prev->run_q_next = p->run_q_next; // set next pointer of prev to after p (can be void if p is tail)
+
+    // if p is tail, set tail to prev
+    if (!(p->run_q_next)) {
+      exp_q_tail = prev;
+    }
+  }
+
+  p->run_q_next = 0;    // free pointer
+
+  exp_q_len--;
 
   return p;
 }
