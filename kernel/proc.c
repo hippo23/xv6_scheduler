@@ -499,17 +499,11 @@ scheduler(void)
 
       if(!p)
       {
-        current = exp_q_head;
-        while (current) {
-          if (current->state == RUNNABLE) {
-            p = current;
-            break;
-          }
-          current = current->run_q_next;
-        }
-        if (!p)
-          asm volatile("wfi");
-          continue; // nothing runnable rn, i just took this from rr
+        // check if expired set has items
+        // if it has items then move them to the active set and continue
+
+        asm volatile("wfi");
+        continue;// nothing runnable rn, i just took this from rr
       }
 
       acquire(&p->lock);
