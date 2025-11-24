@@ -30,6 +30,7 @@ int run_q_len = 0;
 
 struct spinlock mqss_lock;    // lock protecting the run queue itself
 struct spinlock mqss_exp_lock;    // lock protecting the expired queue itself
+struct spinlock schedlog_lock;    // lock protecting the schedlog_ticks
 
 int schedlog_ticks = 0;
 
@@ -67,6 +68,8 @@ procinit(void)
   initlock(&pid_lock, "nextpid");
   initlock(&wait_lock, "wait_lock");
   initlock(&mqss_lock, "mqss_runqueue");
+  initlock(&mqss_exp_lock, "mqss_runqueue");
+  initlock(&schedlog_lock, "schedlog");
   for(p = proc; p < &proc[NPROC*2]; p++) {
       initlock(&p->lock, "proc");
       p->state = UNUSED;
@@ -172,6 +175,7 @@ found:
   p->pid = allocpid();
   p->state = USED;
 
+  // initializing state to be used with mqss scheduler
   p->mqss_quantum_left = MQSS_PROC_QUANTUM;
   p->mqss_level = MQSS_STARTING_LEVEL;
   p->run_q_next = 0;
@@ -197,13 +201,13 @@ found:
   p->context.ra = (uint64)forkret;
   p->context.sp = p->kstack + PGSIZE;
 
-  if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0) {
-    if (run_q_len < NPROC) {
-      mqss_enqueue(p);
-    } else {
-      mqss_exp_enqueue(p);
-    }
-  } 
+  // if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0) {
+  //   if (run_q_len < NPROC) {
+  //     mqss_enqueue(p);
+  //   } else {
+  //     mqss_exp_enqueue(p);
+  //   }
+  // } 
 
   return p;
 }
@@ -353,6 +357,7 @@ fork(void)
 
   acquire(&np->lock);
   np->state = RUNNABLE;
+  if (!strncmp(SCHEDULING_POLICY, "MQSS", 4)) mqss_enqueue(np);
   release(&np->lock);
 
   return pid;
@@ -467,6 +472,109 @@ wait(uint64 addr)
   }
 }
 
+// scheduler for the MQSS scheduling policy
+// Each CPU calls scheduler() after setting itself up
+// which will call mqss_scheduler if SCHEDULING_POLICY=MQSS.
+// mqss_scheduler() never returns.  It loops, doing:
+//  - choose a process to run.
+//  - swtch to start running that process.
+//  - eventually that process transfers control
+//    via swtch back to the scheduler.
+//  - dequeue the process
+//  - if it's sleeping or runnable:
+//    - if the quantum has run out, replenish
+//    - re-enqueue process
+
+void
+mqss_scheduler(void) {
+  struct cpu *c = mycpu();
+  c->proc = 0;
+
+  mqss_enqueue(proc); // enqueue sh on startup
+
+  for(;;){
+    intr_on();
+    intr_off();   // idk i just copied rr for this one
+    
+    struct proc *p=0;
+
+    acquire(&mqss_lock);
+    // go thru queue to find a runnable process
+    struct proc* current = run_q_head; //  used to step thru queue
+    while (current) {
+      if (current->state == RUNNABLE) {
+        p = current;
+        break;
+      }
+      current = current->run_q_next;
+    }
+    release(&mqss_lock);
+
+    if(!p)
+    {
+      asm volatile("wfi");
+      continue;     // nothing runnable rn, i just took this from rr
+    }
+
+    acquire(&p->lock);
+    
+    p->state = RUNNING;
+    c->proc = p;
+
+    acquire(&schedlog_lock);
+    if (schedlog_ticks > 0) // if there are ticks remaining
+    {
+      struct proc *p2;
+      printf("%d|active|0(0)", ticks);
+      p2=run_q_head;
+      while (p2)
+      {
+        printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->mqss_quantum_left);
+        p2=p2->run_q_next;
+      }
+
+      printf("\n");
+      schedlog_ticks--;
+    }
+    release(&schedlog_lock);
+
+
+    swtch(&c->context, &p->context);
+
+    p->mqss_quantum_left--; // reduce quantum per tick (counter interrupt)
+    
+    c->proc = 0;
+
+    
+    // dequeue since control is back to scheduler (according to docs)
+    acquire(&mqss_lock);
+    current = run_q_head; //  used to step thru queue
+    struct proc* prev = run_q_head;//  used to step thru queue
+    while (current) {
+      if (current->pid == p->pid) {
+        p = mqss_dequeue(prev, current);
+        break;
+      }
+      prev = current;
+      current = current->run_q_next;
+    }
+    release(&mqss_lock);
+
+    // replenish and requeue if exhausted
+    // according to clarification docs we remove zombies from the queue
+    if(p->state == RUNNABLE || p->state == SLEEPING){
+      // this only works for phase 1!!!
+      // for other phases, if proc quantum <= 0, enqueue in diff level
+      // i.e. we only re-enqueue if there is quantum left
+      if(p->mqss_quantum_left <= 0){ 
+        p->mqss_quantum_left = MQSS_PROC_QUANTUM;
+      }
+      mqss_enqueue(p); // p should be the same dequeued process so put it back
+    }
+    release(&p->lock);
+  }
+}
+
 // Per-CPU process scheduler.
 // Each CPU calls scheduler() after setting itself up.
 // Scheduler never returns.  It loops, doing:
@@ -482,191 +590,56 @@ scheduler(void)
   c->proc = 0;
 
   // MQSS branch
-  if(strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0) {
-    mqss_enqueue(proc); // enqueue sh on startup
-    struct proc* prev;
-    struct proc* current;
-    for(;;){
-      intr_on();
-      intr_off();   // idk i just copied rr for this one
-      
-      struct proc *p=0;
+  if(!strncmp(SCHEDULING_POLICY, "MQSS", 4)) {
+    mqss_scheduler();
+  }
 
-      acquire(&mqss_lock);
+  // RR branch
+  for(;;){
+    // The most recent process to run may have had interrupts
+    // turned off; enable them to avoid a deadlock if all
+    // processes are waiting. Then turn them back off
+    // to avoid a possible race between an interrupt
+    // and wfi.
+    intr_on();
+    intr_off();
 
-      current = run_q_head; //  used to step thru queue
-      while (current) {
-        if (current->state == RUNNABLE) {
-          p = current;
-          release(&mqss_lock);
-          goto queue_not_empty;
-          break;
-        }
-        current = current->run_q_next;
-      }
-      current = exp_q_head; //  used to step thru queue
-      while (current) {
-        if (current->state == RUNNABLE) {
-          release(&mqss_lock);
-          goto exp_not_empty;
-          break;
-        }
-        current = current->run_q_next;
-      }
-      release(&mqss_lock);
-
-      if(!p)
-      {
-        asm volatile("wfi");
-        continue;// nothing runnable rn, i just took this from rr
-      }
-      exp_not_empty:
-        acquire(&mqss_lock);
-
-        struct proc *temp_head = exp_q_head;
-        struct proc *temp_tail = exp_q_tail;
-
-        // swapping heads and tails
-        exp_q_head = run_q_head;
-        exp_q_tail = run_q_tail;
-        run_q_head = temp_head;
-        run_q_tail = temp_tail;
-
-        // swapping lengths
-        int temp_len = exp_q_len;
-        exp_q_len = run_q_len;
-        run_q_len = temp_len;
-
-        prev = proc;
-        for (struct proc *p2 = &proc[NPROC]; p2 < &proc[NPROC*2]; p2++) {
-          if (run_q_len >= NPROC)
-            break;
-          if (p2->state == UNUSED)
-            continue;
-          mqss_exp_dequeue(prev, p2);
-          release(&mqss_lock);
-          mqss_enqueue(p2);
-          acquire(&mqss_lock);
-
-          prev=p2;
-        }
-        release(&mqss_lock);
-
-
-      queue_not_empty:
-        acquire(&p->lock);
-        
+    int found = 0;
+    for(p = proc; p < &proc[NPROC]; p++) {
+      acquire(&p->lock);
+      if(p->state == RUNNABLE) {
+        // Switch to chosen process.  It is the process's job
+        // to release its lock and then reacquire it
+        // before jumping back to us.
         p->state = RUNNING;
         c->proc = p;
 
         if (schedlog_ticks > 0) // if there are ticks remaining
         {
-          struct proc *p2;
           printf("%d|active|0(0)", ticks);
-          p2=run_q_head;
-
-          while (p2)
+          for (struct proc *p2=proc; p<&proc[NPROC];p2++)
           {
+            if (p2->state == UNUSED)
+              continue;
             printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->mqss_quantum_left);
-            p2=p2->run_q_next;
           }
 
           printf("\n");
-
-          printf("%d|expired|0(0)", ticks);
-          p2=exp_q_head;
-          while (p2)
-          {
-            printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->mqss_quantum_left);
-            p2=p2->run_q_next;
-          }
-          printf("\n");
-
           schedlog_ticks--;
         }
-    
+        
         swtch(&c->context, &p->context);
 
-        p->mqss_quantum_left--; // reduce quantum per tick (counter interrupt)
-        
+        // Process is done running for now.
+        // It should have changed its p->state before coming back.
         c->proc = 0;
-
-        
-        // dequeue since control is back to scheduler
-        acquire(&mqss_lock);
-        current = run_q_head; //  used to step thru queue
-        prev = run_q_head;//  used to step thru queue
-        while (current) {
-          if (current->pid == p->pid) {
-            p = mqss_dequeue(prev, current);
-            break;
-          }
-          prev = current;
-          current = current->run_q_next;
-        }
-        release(&mqss_lock);
-
-        // replenish and requeue if exhausted
-        if(p->state == RUNNABLE || p->state == SLEEPING){
-          // this only works for phase 1&2!!!
-          // for other phases, if proc quantum <= 0, enqueue in diff level
-          // i.e. we only re-enqueue if there is quantum left
-          if(p->mqss_quantum_left <= 0){ 
-            p->mqss_quantum_left = MQSS_PROC_QUANTUM;
-          }
-          // should i handle sending to expired set here?
-          mqss_enqueue(p); // p should be the same dequeued process so put it back
-        }
-        release(&p->lock);
+        found = 1;
+      }
+      release(&p->lock);
     }
-  }else {
-    // RR branch
-    for(;;){
-      // The most recent process to run may have had interrupts
-      // turned off; enable them to avoid a deadlock if all
-      // processes are waiting. Then turn them back off
-      // to avoid a possible race between an interrupt
-      // and wfi.
-      intr_on();
-      intr_off();
-
-      int found = 0;
-      for(p = proc; p < &proc[NPROC]; p++) {
-        acquire(&p->lock);
-        if(p->state == RUNNABLE) {
-          // Switch to chosen process.  It is the process's job
-          // to release its lock and then reacquire it
-          // before jumping back to us.
-          p->state = RUNNING;
-          c->proc = p;
-
-          if (schedlog_ticks > 0) // if there are ticks remaining
-          {
-            printf("%d|active|0(0)", ticks);
-            for (struct proc *p2=proc; p<&proc[NPROC];p2++)
-            {
-              if (p2->state == UNUSED)
-                continue;
-              printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->mqss_quantum_left);
-            }
-
-            printf("\n");
-            schedlog_ticks--;
-          }
-          
-          swtch(&c->context, &p->context);
-
-          // Process is done running for now.
-          // It should have changed its p->state before coming back.
-          c->proc = 0;
-          found = 1;
-        }
-        release(&p->lock);
-      }
-      if(found == 0) {
-        // nothing to run; stop running on this core until an interrupt.
-        asm volatile("wfi");
-      }
+    if(found == 0) {
+      // nothing to run; stop running on this core until an interrupt.
+      asm volatile("wfi");
     }
   }
 }
