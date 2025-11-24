@@ -1029,9 +1029,9 @@ wait(uint64 addr)
 void
 scheduler(void)
 {
+  printf("Using Policy: %s\n", SCHEDULING_POLICY);
   if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0)
   {
-    printf("Using Policy: %s\n", SCHEDULING_POLICY);
     scheduler_mqss();
   }
   struct proc *p;
