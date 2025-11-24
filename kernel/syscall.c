@@ -131,7 +131,7 @@ static uint64 (*syscalls[])(void) = {
 [SYS_mkdir]   sys_mkdir,
 [SYS_close]   sys_close,
 [SYS_shutdown]   sys_shutdown,
-[SYS_schedlog] sys_schedlog
+[SYS_schedlog] sys_schedlog,
 [SYS_priofork]   sys_priofork,
 };
 
