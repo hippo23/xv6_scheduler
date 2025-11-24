@@ -1106,7 +1106,6 @@ scheduler(void)
 
         acquire(&schedlog_lk);
         if (schedlog_ctr > 0) {
-          acquire(&schedlog_lk);
           printf("%d|active|0(0)", ticks);
           for (struct proc *p2 = proc; p2 < &proc[NPROC]; p2++)
           {
@@ -1116,7 +1115,6 @@ scheduler(void)
           }
           printf("\n");
           schedlog_ctr--;
-          release(&schedlog_lk);
         }
         release(&schedlog_lk);
 
