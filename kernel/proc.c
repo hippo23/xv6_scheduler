@@ -420,35 +420,35 @@ void scheduler_mqss(){
 
       if ((p = dequeue(q)) != 0)
       {
-        struct proc *p2;
-        struct queue q2;
-        printf("------------ current state of queue --------------\n");
-        for (int ac = 0; ac < 2; ac++)
-        {
-          for (int lvl = 0; lvl < LEVELS; lvl++)
-          {
-            q2=queues[I_QUEUE(ac, lvl)];
-            char *str_act_set = "active";
-            if (ac)
-            {
-              str_act_set = "expired";
-            }
-            printf("%d|%s|%d(%d)", ticks, str_act_set, lvl, queues[I_QUEUE(ac, lvl)].quantum);
-            for (struct queue_node *pi = q2.head; pi != 0; pi = pi->next)
-            {
-              p2=pi->proc;
-              if (p2->pid == 0 && pi > 0) {
-                break;
-              }
-              printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->quantum);
-            }
+        // struct proc *p2;
+        // struct queue q2;
+        // printf("------------ current state of queue --------------\n");
+        // for (int ac = 0; ac < 2; ac++)
+        // {
+        //   for (int lvl = 0; lvl < LEVELS; lvl++)
+        //   {
+        //     q2=queues[I_QUEUE(ac, lvl)];
+        //     char *str_act_set = "active";
+        //     if (ac)
+        //     {
+        //       str_act_set = "expired";
+        //     }
+        //     printf("%d|%s|%d(%d)", ticks, str_act_set, lvl, queues[I_QUEUE(ac, lvl)].quantum);
+        //     for (struct queue_node *pi = q2.head; pi != 0; pi = pi->next)
+        //     {
+        //       p2=pi->proc;
+        //       if (p2->pid == 0 && pi > 0) {
+        //         break;
+        //       }
+        //       printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->quantum);
+        //     }
 
-            if (q2.tail)
-              printf("| TAIL: %d ", q2.tail->proc->pid);
-            printf("\n");
+        //     if (q2.tail)
+        //       printf("| TAIL: %d ", q2.tail->proc->pid);
+        //     printf("\n");
 
-          }
-        }
+        //   }
+        // }
 
         c->proc = p;
         p->state = RUNNING;
@@ -894,12 +894,61 @@ shrinkproc(int n)
 }
 
 int
+vanilla_fork(void)
+{
+  int i, pid;
+  struct proc *np;
+  struct proc *p = myproc();
+
+  // Allocate process.
+  if((np = allocproc()) == 0){
+    return -1;
+  }
+
+  // Copy user memory from parent to child.
+  if(uvmcopy(p->pagetable, np->pagetable, p->sz) < 0){
+    freeproc(np);
+    release(&np->lock);
+    return -1;
+  }
+  np->sz = p->sz;
+
+  // copy saved user registers.
+  *(np->trapframe) = *(p->trapframe);
+
+  // Cause fork to return 0 in the child.
+  np->trapframe->a0 = 0;
+
+  // increment reference counts on open file descriptors.
+  for(i = 0; i < NOFILE; i++)
+    if(p->ofile[i])
+      np->ofile[i] = filedup(p->ofile[i]);
+  np->cwd = idup(p->cwd);
+
+  safestrcpy(np->name, p->name, sizeof(p->name));
+
+  pid = np->pid;
+
+  release(&np->lock);
+
+  acquire(&wait_lock);
+  np->parent = p;
+  release(&wait_lock);
+
+  acquire(&np->lock);
+  np->state = RUNNABLE;
+  release(&np->lock);
+
+  return pid;
+}
+
+int
 fork(void)
 {
   if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0){
     return mqss_fork();
   } else {
-    return fork();
+    return vanilla_fork();
   }
 }
 
@@ -1083,6 +1132,7 @@ forkret(void)
   extern char userret[];
   static int first = 1;
   struct proc *p = myproc();
+  p->cwd = namei("/");
 
   release(&p->lock);
 
