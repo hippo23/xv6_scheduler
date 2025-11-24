@@ -55,7 +55,7 @@ def run_tests(df: pd.DataFrame):
     print("Will run tests for the follwing pairs:", pairs)
 
     for (a, b) in pairs:
-        print(f"\n=== Mann–Whitney U Tests: {a} vs {b} ===")
+        print(f"\nMann–Whitney U Tests: {a} vs {b}")
 
         for program in sorted(df["program"].unique()):
             df_prog = df[df["program"] == program]
