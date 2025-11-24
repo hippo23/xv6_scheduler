@@ -544,7 +544,7 @@ scheduler(void)
             for (struct proc *p2=proc; p<&proc[NPROC];p2++)
             {
               if (p2->state == UNUSED)
-                break;
+                continue;
               printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->mqss_quantum_left);
             }
 
