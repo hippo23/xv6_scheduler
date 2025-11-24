@@ -150,6 +150,7 @@ UPROGS=\
 	$U/_test_fork_cpu\
 	$U/_test_fork_io\
 	$U/_pfork\
+	$U/_test_fork\
 	
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
