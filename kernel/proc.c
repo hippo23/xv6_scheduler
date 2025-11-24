@@ -19,7 +19,7 @@ struct queue queues[LEVELS * 2];
 extern void forkret(void);
 static void freeproc(struct proc *p);
 struct spinlock schedlog_lk;
-int schedlog_ctr = 100;
+int schedlog_ctr = 0;
 
 extern char trampoline[]; // trampoline.S
 
@@ -421,7 +421,7 @@ void scheduler_mqss(){
 
             }
           }
-          
+
           schedlog_ctr--;
           release(&schedlog_lk);
         }
@@ -1000,6 +1000,8 @@ scheduler(void)
           printf("%d|active|0(0)", ticks);
           for (struct proc *p2 = &proc[NPROC]; p2 < &proc[NPROC]; p2++)
           {
+            if (p2->state == UNUSED)
+              continue;
             printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->quantum);
           }
           printf("\n");
