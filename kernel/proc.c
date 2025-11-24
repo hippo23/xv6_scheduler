@@ -19,7 +19,7 @@ struct queue queues[LEVELS * 2];
 extern void forkret(void);
 static void freeproc(struct proc *p);
 struct spinlock schedlog_lk;
-int schedlog_ctr = 100;
+int schedlog_ctr = 0;
 
 extern char trampoline[]; // trampoline.S
 
@@ -80,8 +80,6 @@ found:
   memset(&p->context, 0, sizeof(p->context));
   p->context.ra = (uint64)forkret;
   p->context.sp = p->kstack + PGSIZE;
-
-  printf("coming back from forkret\n");
 
   return p;
 }
@@ -313,8 +311,11 @@ void level_q_exp(struct queue *o)
   }
 
   if (!found){
-    transfer_runnable(o, 0, 1);
-    transfer_running(o, 0, 1);
+    struct queue *d = &queues[I_QUEUE(!act_set, MQSS_STARTING_LEVEL)];
+    acquire(&d->lock);
+    transfer_runnable(o, d);
+    transfer_running(o, d);
+    release(&d->lock);
   }
 
 
@@ -420,34 +421,39 @@ void scheduler_mqss(){
 
       if ((p = dequeue(q)) != 0)
       {
-        struct proc *p2;
-        struct queue q2;
-        printf("------------ current state of queue --------------\n");
-        for (int ac = 0; ac < 2; ac++)
-        {
-          for (int lvl = 0; lvl < LEVELS; lvl++)
+        
+        if (schedlog_ctr > 0) {
+          acquire(&schedlog_lk);
+
+          struct proc *p2;
+          struct queue q2;
+          for (int ac = 0; ac < 2; ac++)
           {
-            q2=queues[I_QUEUE(ac, lvl)];
-            char *str_act_set = "active";
-            if (ac)
+            for (int lvl = 0; lvl < LEVELS; lvl++)
             {
-              str_act_set = "expired";
-            }
-            printf("%d|%s|%d(%d)", ticks, str_act_set, lvl, queues[I_QUEUE(ac, lvl)].quantum);
-            for (struct queue_node *pi = q2.head; pi != 0; pi = pi->next)
-            {
-              p2=pi->proc;
-              if (p2->pid == 0 && pi > 0) {
-                break;
+              q2=queues[I_QUEUE(ac, lvl)];
+              char *str_act_set = "active";
+              if (ac)
+              {
+                str_act_set = "expired";
               }
-              printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->quantum);
+              printf("%d|%s|%d(%d)", ticks, str_act_set, lvl, queues[I_QUEUE(ac, lvl)].quantum);
+              for (struct queue_node *pi = q2.head; pi != 0; pi = pi->next)
+              {
+                p2=pi->proc;
+                if (p2->pid == 0 && pi > 0) {
+                  break;
+                }
+                printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->quantum);
+              }
+
+              printf("\n");
+
             }
-
-            if (q2.tail)
-              printf("| TAIL: %d ", q2.tail->proc->pid);
-            printf("\n");
-
           }
+
+          schedlog_ctr--;
+          release(&schedlog_lk);
         }
 
         c->proc = p;
@@ -894,12 +900,61 @@ shrinkproc(int n)
 }
 
 int
+vanilla_fork(void)
+{
+  int i, pid;
+  struct proc *np;
+  struct proc *p = myproc();
+
+  // Allocate process.
+  if((np = allocproc()) == 0){
+    return -1;
+  }
+
+  // Copy user memory from parent to child.
+  if(uvmcopy(p->pagetable, np->pagetable, p->sz) < 0){
+    freeproc(np);
+    release(&np->lock);
+    return -1;
+  }
+  np->sz = p->sz;
+
+  // copy saved user registers.
+  *(np->trapframe) = *(p->trapframe);
+
+  // Cause fork to return 0 in the child.
+  np->trapframe->a0 = 0;
+
+  // increment reference counts on open file descriptors.
+  for(i = 0; i < NOFILE; i++)
+    if(p->ofile[i])
+      np->ofile[i] = filedup(p->ofile[i]);
+  np->cwd = idup(p->cwd);
+
+  safestrcpy(np->name, p->name, sizeof(p->name));
+
+  pid = np->pid;
+
+  release(&np->lock);
+
+  acquire(&wait_lock);
+  np->parent = p;
+  release(&wait_lock);
+
+  acquire(&np->lock);
+  np->state = RUNNABLE;
+  release(&np->lock);
+
+  return pid;
+}
+
+int
 fork(void)
 {
   if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0){
     return mqss_fork();
   } else {
-    return fork();
+    return vanilla_fork();
   }
 }
 
@@ -1016,7 +1071,7 @@ scheduler(void)
 {
   if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0)
   {
-    printf("Using Policy: %s\n", SCHEDULING_POLICY);
+    // printf("Using Policy: %s\n", SCHEDULING_POLICY);
     scheduler_mqss();
   }
   struct proc *p;
@@ -1033,6 +1088,21 @@ scheduler(void)
       if(p->state == RUNNABLE) {
         p->state = RUNNING;
         c->proc = p;
+
+        if (schedlog_ctr > 0) {
+          acquire(&schedlog_lk);
+          printf("%d|active|0(0)", ticks);
+          for (struct proc *p2 = &proc[NPROC]; p2 < &proc[NPROC]; p2++)
+          {
+            if (p2->state == UNUSED)
+              continue;
+            printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->quantum);
+          }
+          printf("\n");
+          schedlog_ctr--;
+          release(&schedlog_lk);
+        }
+
         swtch(&c->context, &p->context);
 
         c->proc = 0;
