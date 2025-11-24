@@ -162,7 +162,6 @@ struct proc *dequeue(struct queue *q)
     struct proc *p = qn->proc;
     acquire(&p->lock);
     if (p->state == RUNNABLE){
-      release(&q->lock);
       return p;
     } 
     release(&p->lock);
@@ -172,65 +171,101 @@ struct proc *dequeue(struct queue *q)
   return 0;
 }
 
-void transfer_runnable(struct queue *o, struct queue *d)
+void transfer_runnable(struct queue *o, struct queue *d, int reset)
 {
   if (!holding(&o->lock))
     panic("transfer_runnable: should be holding origin lock");
 
-  if (!holding(&d->lock))
-    panic("transfer_runnable: should be holding destination lock");
+  if (!reset){
+    if (!holding(&d->lock))
+      panic("transfer_runnable: should be holding destination lock");
 
-  struct queue_node *qn = o->head;
+    struct queue_node *qn = o->head;
 
-  for (; qn != 0; qn = qn->next)
-    qn->proc->quantum = MQSS_PROC_QUANTUM;
+    for (; qn != 0; qn = qn->next)
+      qn->proc->quantum = MQSS_PROC_QUANTUM;
 
-  if (d->tail && o->head){
-    d->tail->next = o->head;
-    o->head->prev = d->tail;
-    d->tail = o->tail;
-  } else if (o->head) {
-    d->head = o->head;
-    d->tail = o->tail;
-    d->head->prev = 0;
-  }
-
-  o->head = 0;
-  o->tail = 0;
-}
-
-void transfer_running(struct queue *o, struct queue *d)
-{
-  if (!holding(&o->lock))
-    panic("transfer_runnable: should be holding origin lock");
-
-  if (!holding(&d->lock))
-    panic("transfer_runnable: should be holding destination lock");
-
-  struct proc *p;
-  for (p = proc; p < &proc[NPROC]; p++)
-  {
-    acquire(&p->lock);
-    if (p->state == RUNNING && p->rlevel == o->set_idx)
-    {
-      p->quantum = MQSS_PROC_QUANTUM;
-      p->rlevel = d->set_idx;
-      p->level_exp = 1;
+    if (d->tail && o->head){
+      d->tail->next = o->head;
+      o->head->prev = d->tail;
+      d->tail = o->tail;
+    } else if (o->head) {
+      d->head = o->head;
+      d->tail = o->tail;
+      d->head->prev = 0;
     }
-    release(&p->lock);
+
+    o->head = 0;
+    o->tail = 0;
+  } else {
+    // need to enqueue per process
+    struct queue_node *qn = o->head;
+
+    while(qn != 0){
+      struct proc *p = qn->proc;
+      qn->proc->quantum = MQSS_PROC_QUANTUM;
+      struct queue *d = &queues[I_QUEUE(!act_set, p->start_level)];
+      qn = qn->next;
+
+      acquire(&d->lock);
+      acquire(&p->lock);
+      remove_queue(o, p);
+      enqueue(p, d);
+      release(&p->lock);
+      release(&d->lock);
+    }
   }
 }
 
-void transfer_queue(struct queue *o, struct queue *d)
+void transfer_running(struct queue *o, struct queue *d, int reset)
 {
   if (!holding(&o->lock))
     panic("transfer_runnable: should be holding origin lock");
 
-  if (!holding(&d->lock))
-    panic("transfer_runnable: should be holding destination lock");
+  if (!reset){
+    if (!holding(&d->lock))
+      panic("transfer_runnable: should be holding destination lock");
 
-  transfer_runnable(o, d);
-  transfer_running(o, d);
+    struct proc *p;
+    for (p = proc; p < &proc[NPROC]; p++)
+    {
+      acquire(&p->lock);
+      if (p->state == RUNNING && p->rlevel == o->set_idx)
+      {
+        p->quantum = MQSS_PROC_QUANTUM;
+        p->rlevel = d->set_idx;
+        p->level_exp = 1;
+      }
+      release(&p->lock);
+    }
+  } else {
+    struct proc *p;
+    for (p = proc; p < &proc[NPROC]; p++)
+    {
+      acquire(&p->lock);
+      if (p->state == RUNNING && p->rlevel == o->set_idx)
+      {
+        p->quantum = MQSS_PROC_QUANTUM;
+        p->rlevel = p->start_level;
+        p->level_exp = 1;
+      }
+      release(&p->lock);
+    }
+  }
+}
+
+void transfer_queue(struct queue *o, struct queue *d, int reset)
+{
+  if (!holding(&o->lock))
+    panic("transfer_runnable: should be holding origin lock");
+
+  if (!reset){
+    if (!holding(&d->lock))
+      panic("transfer_runnable: should be holding destination lock");
+  }
+
+  transfer_runnable(o, d, reset);
+  transfer_running(o, d, reset);
 }
 
 void change_set()
@@ -238,18 +273,14 @@ void change_set()
   if (!holding(&act_set_lock))
     panic("change_set: should be holding act_set_lock");
 
-  struct queue *d, *o;
-
-  d = &queues[I_QUEUE(!act_set, MQSS_STARTING_LEVEL)];
+  struct queue *o;
   
   for (int i = 0; i < LEVELS; i++)
   {
     o = &queues[I_QUEUE(act_set, i)];
     acquire(&o->lock);
-    acquire(&d->lock);
     o->quantum = MQSS_LEVEL_QUANTUM;
-    transfer_queue(o, d);
-    release(&d->lock);
+    transfer_queue(o, 0, 1);
     release(&o->lock);
   }
 
@@ -272,8 +303,7 @@ void level_q_exp(struct queue *o)
     if (d->quantum > 0)
     {
       acquire(&d->lock);
-      transfer_runnable(o, d);
-      transfer_running(o, d);
+      transfer_queue(o, d, 0);
       release(&d->lock);
       found = 1;
       break;
@@ -283,8 +313,8 @@ void level_q_exp(struct queue *o)
   if (!found){
     struct queue *d = &queues[I_QUEUE(!act_set, MQSS_STARTING_LEVEL)];
     acquire(&d->lock);
-    transfer_runnable(o, d);
-    transfer_running(o, d);
+    transfer_runnable(o, 0, 1);
+    transfer_running(o, 0, 1);
     release(&d->lock);
   }
 
@@ -352,7 +382,7 @@ void proc_q_exp(struct queue *o, struct proc *p)
 
   if (!found) {
     // enqueue in starting of next 
-    struct queue *q = &queues[I_QUEUE(!act_set, MQSS_STARTING_LEVEL)];
+    struct queue *q = &queues[I_QUEUE(!act_set, p->start_level)];
     acquire(&q->lock);
     if (q->quantum > 0)
     {
@@ -371,6 +401,7 @@ void scheduler_mqss(){
   struct proc *p;
   struct queue *q, *end;
   struct cpu *c = mycpu();
+  int last_run = 0;
 
   c->proc = 0;
   for(;;)
@@ -391,49 +422,52 @@ void scheduler_mqss(){
 
       if ((p = dequeue(q)) != 0)
       {
-        
-        if (schedlog_ctr > 0) {
-          acquire(&schedlog_lk);
+        // struct proc *p2;
+        // struct queue q2;
+        // printf("------------ current state of queue --------------\n");
+        // for (int ac = 0; ac < 2; ac++)
+        // {
+        //   for (int lvl = 0; lvl < LEVELS; lvl++)
+        //   {
+        //     q2=queues[I_QUEUE(ac, lvl)];
+        //     char *str_act_set = "active";
+        //     if (ac)
+        //     {
+        //       str_act_set = "expired";
+        //     }
+        //     printf("%d|%s|%d(%d)", ticks, str_act_set, lvl, queues[I_QUEUE(ac, lvl)].quantum);
+        //     for (struct queue_node *pi = q2.head; pi != 0; pi = pi->next)
+        //     {
+        //       p2=pi->proc;
+        //       if (p2->pid == 0 && pi > 0) {
+        //         break;
+        //       }
+        //       printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->quantum);
+        //     }
 
-          struct proc *p2;
-          struct queue q2;
-          for (int ac = 0; ac < 2; ac++)
-          {
-            for (int lvl = 0; lvl < LEVELS; lvl++)
-            {
-              q2=queues[I_QUEUE(ac, lvl)];
-              char *str_act_set = "active";
-              if (ac)
-              {
-                str_act_set = "expired";
-              }
-              printf("%d|%s|%d(%d)", ticks, str_act_set, lvl, queues[I_QUEUE(ac, lvl)].quantum);
-              for (struct queue_node *pi = q2.head; pi != 0; pi = pi->next)
-              {
-                p2=pi->proc;
-                if (p2->pid == 0 && pi > 0) {
-                  break;
-                }
-                printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->quantum);
-              }
+        //     if (q2.tail)
+        //       printf("| TAIL: %d ", q2.tail->proc->pid);
+        //     printf("\n");
 
-              printf("\n");
-
-            }
-          }
-
-          schedlog_ctr--;
-          release(&schedlog_lk);
-        }
+        //   }
+        // }
 
         c->proc = p;
         p->state = RUNNING;
         p->rlevel = q->set_idx;
         p->slevel = q->abs_idx;
 
+        if (p->pid != last_run){
+          p->quantum--;
+          q->quantum--;
+        }
+        release(&q->lock);
 
+        // printf("switching into %s [%d]\n", p->name, p->pid);
         swtch(&c->context, &p->context);
+        // printf("switching out of %s [%d]\n", p->name, p->pid);
 
+        last_run = p->pid;
         c->proc = 0;
         found = 1;
         release(&p->lock);
@@ -518,6 +552,7 @@ mqss_userinit(void)
 int
 mqss_fork(void)
 {
+  printf("started forking\n");
   int i, pid;
   struct proc *np;
   struct proc *p = myproc();
@@ -645,6 +680,69 @@ mqss_wait(uint64 addr)
     sleep(p, &wait_lock);  //DOC: wait-sleep
   }
 }
+
+int
+priofork(int priority)
+{
+  printf("starting priofork\n");
+  if (priority >= LEVELS)
+    panic("priofork: priority is not a valid value\n");
+
+  int i, pid;
+  struct proc *np;
+  struct proc *p = myproc();
+
+  if((np = allocproc()) == 0){
+    printf("error with allocation\n");
+    return -1;
+  }
+
+
+  if(uvmcopy(p->pagetable, np->pagetable, p->sz) < 0){
+    printf("error with memory\n");
+    freeproc(np);
+    release(&np->lock);
+    return -1;
+  }
+  np->sz = p->sz;
+
+  *(np->trapframe) = *(p->trapframe);
+
+  np->trapframe->a0 = 0;
+
+  for(i = 0; i < NOFILE; i++)
+    if(p->ofile[i])
+      np->ofile[i] = filedup(p->ofile[i]);
+  np->cwd = idup(p->cwd);
+
+  safestrcpy(np->name, p->name, sizeof(p->name));
+
+  pid = np->pid;
+
+  release(&np->lock);
+  acquire(&wait_lock);
+  np->parent = p;
+  release(&wait_lock);
+
+  acquire(&act_set_lock);
+
+  struct queue *q = &queues[I_QUEUE(act_set, priority)];
+  acquire(&q->lock);
+  acquire(&np->lock);
+  np->state = RUNNABLE;
+  np->quantum = MQSS_PROC_QUANTUM;
+  np->start_level = priority;
+
+  enqueue(np, q);
+
+  release(&np->lock);
+  release(&q->lock);
+
+  release(&act_set_lock);
+
+  printf("finished priofork\n");
+  return pid;
+}
 // ------- mqss ----------
 
 
@@ -677,6 +775,7 @@ procinit(void)
       p->kstack = KSTACK((int) (p - proc));
       p->level_exp = 0;
       p->idx = i;
+      p->start_level = MQSS_STARTING_LEVEL;
 
       // initialize the nodes
       qn = &queue_nodes[i];
@@ -881,6 +980,7 @@ void
 exit(int status)
 {
   struct proc *p = myproc();
+  printf("%s [%d] is exiting\n", p->name, p->pid);
 
   if(p == initproc)
     panic("init exiting");
@@ -905,7 +1005,14 @@ exit(int status)
 
   wakeup(p->parent);
   
+  acquire(&act_set_lock);
+  struct queue *q = &queues[I_QUEUE(act_set, p->rlevel)];
+  acquire(&q->lock);
   acquire(&p->lock);
+  remove_queue(q, p);
+  release(&q->lock);
+  release(&act_set_lock);
+
 
   p->xstate = status;
   p->state = ZOMBIE;
@@ -966,7 +1073,7 @@ int
 wait(uint64 addr)
 {
   if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0){
-    return mqss_wait(addr);
+    return vanilla_wait(addr);
   } else {
     return vanilla_wait(addr);
   }
@@ -1059,6 +1166,7 @@ forkret(void)
   extern char userret[];
   static int first = 1;
   struct proc *p = myproc();
+  p->cwd = namei("/");
 
   release(&p->lock);
 
@@ -1084,6 +1192,70 @@ void
 sleep(void *chan, struct spinlock *lk)
 {
   struct proc *p = myproc();
+
+  if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0){
+    acquire(&act_set_lock);
+    struct queue *q;
+
+    q = &queues[I_QUEUE(act_set, p->rlevel)];
+    // as was explained, if the level expires, it will set level_exp
+    // to tell us that we just have to yield the process
+
+    // if the level is still currently expiring, it must hold the 
+    // level queue lock (which is never changed even when level expires
+    // it is only set when a process is about to run). Such that either
+    // this currently running process expires the level first or something
+    // else will
+    acquire(&q->lock);
+    if (!p->level_exp){
+      if (q->quantum < 0)
+      {
+        level_q_exp(q);
+      } else {
+        // don't do anything
+      }
+
+      if (p->quantum < 0)
+      {
+        // printf("process quantum expired\n");
+        proc_q_exp(q, p);
+        release(&q->lock);
+        release(&act_set_lock);
+      } else if (p->level_exp) {
+        release(&q->lock);
+        p->level_exp = 0;
+        struct queue *q2 = &queues[I_QUEUE(act_set, p->rlevel)];
+        acquire(&q2->lock);
+        acquire(&p->lock);
+
+        remove_queue(q2, p);
+        enqueue(p, q2);
+
+        release(&p->lock);
+        release(&q2->lock);
+        release(&act_set_lock);
+      } else {
+        // don't do anything
+        release(&q->lock);
+        release(&act_set_lock);
+      }
+    // if it did, we just yield immediately
+    } else {
+      // level expired, remove from new queue and put it in the back
+      release(&q->lock);
+      struct queue *q2 = &queues[I_QUEUE(act_set, p->rlevel)];
+      p->level_exp = 0;
+      acquire(&q2->lock);
+      acquire(&p->lock);
+
+      remove_queue(q2, p);
+      enqueue(p, q2);
+
+      release(&p->lock);
+      release(&q2->lock);
+      release(&act_set_lock);
+    }
+  }
 
   acquire(&p->lock);  //DOC: sleeplock1
   release(lk);

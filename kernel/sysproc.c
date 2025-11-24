@@ -115,3 +115,11 @@ sys_schedlog(void)
   schedlog_ctr = schedlog_ticks;
   return 0;
 }
+
+uint64
+sys_priofork(void)
+{
+  int priority;
+  argint(0, &priority);
+  return priofork(priority);
+}

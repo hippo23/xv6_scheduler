@@ -108,6 +108,7 @@ void            proc_q_exp(struct queue *, struct proc *);
 void            queueinit(void);
 void            remove_queue(struct queue *, struct proc *);
 void            enqueue(struct proc *, struct queue *);
+int             priofork(int);
 extern int      schedlog_ctr;
 
 // swtch.S

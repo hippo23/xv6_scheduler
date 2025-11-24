@@ -89,7 +89,7 @@ usertrap(void)
 
   // give up the CPU if this is a timer interrupt.
   if(which_dev == 2){
-    if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0){
+      if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0){
       acquire(&act_set_lock);
 
       struct proc *p = myproc();
@@ -106,14 +106,14 @@ usertrap(void)
       // else will
       acquire(&q->lock);
       if (!p->level_exp){
-        if (q->quantum == 0)
+        if (q->quantum < 0)
         {
           level_q_exp(q);
         } else {
           q->quantum--;
         }
 
-        if (p->quantum == 0)
+        if (p->quantum < 0)
         {
           // printf("process quantum expired\n");
           proc_q_exp(q, p);
@@ -229,7 +229,7 @@ kerneltrap()
   }
 
   if(which_dev == 2 && myproc() != 0){
-    if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0){
+        if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0){
       acquire(&act_set_lock);
 
       struct proc *p = myproc();
@@ -246,14 +246,14 @@ kerneltrap()
       // else will
       acquire(&q->lock);
       if (!p->level_exp){
-        if (q->quantum == 0)
+        if (q->quantum < 0)
         {
           level_q_exp(q);
         } else {
           q->quantum--;
         }
 
-        if (p->quantum == 0)
+        if (p->quantum < 0)
         {
           // printf("process quantum expired\n");
           proc_q_exp(q, p);
