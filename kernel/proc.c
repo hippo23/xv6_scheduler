@@ -540,9 +540,8 @@ scheduler(void)
 
           if (schedlog_ticks > 0) // if there are ticks remaining
           {
-            struct proc *p2;
             printf("%d|active|0(0)", ticks);
-            for (p2=proc; p<&proc[NPROC];p2++)
+            for (struct proc *p2=proc; p<&proc[NPROC];p2++)
             {
               if (p2->state == UNUSED)
                 break;
