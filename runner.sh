@@ -1,6 +1,6 @@
 #!/bin/bash
 
-N=${N:-3}
+N=${N:-20}
 
 #POLICIES=("RR" "MQSS")
 #PROGRAMS=("test_cpu" "test_io" "test_fork_cpu" "test_fork_io" "test_bg")
