@@ -203,6 +203,7 @@ void transfer_runnable(struct queue *o, struct queue *d, int reset)
 
     while(qn != 0){
       struct proc *p = qn->proc;
+      qn->proc->quantum = MQSS_PROC_QUANTUM;
       struct queue *d = &queues[I_QUEUE(!act_set, p->start_level)];
       qn = qn->next;
 
@@ -551,6 +552,7 @@ mqss_userinit(void)
 int
 mqss_fork(void)
 {
+  printf("started forking\n");
   int i, pid;
   struct proc *np;
   struct proc *p = myproc();
@@ -978,6 +980,7 @@ void
 exit(int status)
 {
   struct proc *p = myproc();
+  printf("%s [%d] is exiting\n", p->name, p->pid);
 
   if(p == initproc)
     panic("init exiting");
@@ -1002,7 +1005,14 @@ exit(int status)
 
   wakeup(p->parent);
   
+  acquire(&act_set_lock);
+  struct queue *q = &queues[I_QUEUE(act_set, p->rlevel)];
+  acquire(&q->lock);
   acquire(&p->lock);
+  remove_queue(q, p);
+  release(&q->lock);
+  release(&act_set_lock);
+
 
   p->xstate = status;
   p->state = ZOMBIE;
@@ -1063,7 +1073,7 @@ int
 wait(uint64 addr)
 {
   if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0){
-    return mqss_wait(addr);
+    return vanilla_wait(addr);
   } else {
     return vanilla_wait(addr);
   }
@@ -1202,7 +1212,7 @@ sleep(void *chan, struct spinlock *lk)
       {
         level_q_exp(q);
       } else {
-        q->quantum--;
+        // don't do anything
       }
 
       if (p->quantum < 0)
@@ -1225,9 +1235,7 @@ sleep(void *chan, struct spinlock *lk)
         release(&q2->lock);
         release(&act_set_lock);
       } else {
-        acquire(&p->lock);
-        p->quantum--;
-        release(&p->lock);
+        // don't do anything
         release(&q->lock);
         release(&act_set_lock);
       }
