@@ -38,4 +38,3 @@ entry("sleep");
 entry("uptime");
 entry("shutdown");
 entry("schedlog");
-entry("priofork");
