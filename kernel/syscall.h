@@ -23,4 +23,3 @@
 #define SYS_shutdown  22
 
 #define SYS_schedlog 24
-#define SYS_priofork 25

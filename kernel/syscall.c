@@ -102,8 +102,6 @@ extern uint64 sys_link(void);
 extern uint64 sys_mkdir(void);
 extern uint64 sys_close(void);
 extern uint64 sys_shutdown(void);
-extern uint64 sys_priofork(void);
-
 extern uint64 sys_schedlog(void);
 
 // An array mapping syscall numbers from syscall.h
@@ -132,7 +130,6 @@ static uint64 (*syscalls[])(void) = {
 [SYS_close]   sys_close,
 [SYS_shutdown]   sys_shutdown,
 [SYS_schedlog] sys_schedlog,
-[SYS_priofork]   sys_priofork,
 };
 
 void

@@ -409,7 +409,6 @@
 
     ```c
     #define SYS_schedlog 24
-    #define SYS_priofork 25
     ```
 
 #### [kernel/syscall.c]
