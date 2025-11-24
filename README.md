@@ -324,7 +324,6 @@
   - `+` added `void queueinit(void)`
   - `+` added `void remove_queue(struct queue *, struct proc *)`
   - `+` added `void enqueue(struct proc *, struct queue *q)`
-  - `+` added `int priofork(int)`
   - `+` added `extern int schedlog_ctr`
   - `+` added `void scheduler_mqss(void) __attribute__((noreturn))`
 
