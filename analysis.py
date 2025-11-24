@@ -60,21 +60,15 @@ def run_tests(df: pd.DataFrame):
         for program in sorted(df["program"].unique()):
             df_prog = df[df["program"] == program]
 
-            for pid in sorted(df_prog["pid"].unique()):
-                df_pid = df_prog[df_prog["pid"] == pid]
+            for metric in METRICS:
+                x = df_prog[df_prog["policy"] == a][metric]
+                y = df_prog[df_prog["policy"] == b][metric]
 
-                for metric in METRICS:
-                    x = df_pid[df_pid["policy"] == a][metric]
-                    y = df_pid[df_pid["policy"] == b][metric]
+                result = stats.mannwhitneyu(
+                    x, y, alternative="two-sided"
+                )
 
-                    result = stats.mannwhitneyu(
-                        x, y, alternative="two-sided"
-                    )
-
-                    print(
-                        f"{program} pid={pid} metric={metric}: "
-                        f"U={result.statistic:.3f}, p={result.pvalue:.6f}"
-                    )
+                print(result)
 
 
 def main():
