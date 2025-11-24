@@ -876,7 +876,6 @@ void
 mqss_exit(int status)
 {
   struct proc *p = myproc();
-  printf("%s [%d] is exiting\n", p->name, p->pid);
 
   if(p == initproc)
     panic("init exiting");
@@ -923,7 +922,6 @@ void
 vanilla_exit(int status)
 {
   struct proc *p = myproc();
-  printf("%s [%d] is exiting\n", p->name, p->pid);
 
   if(p == initproc)
     panic("init exiting");
