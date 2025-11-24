@@ -631,7 +631,6 @@ yield(void)
   struct proc *p = myproc();
   acquire(&p->lock);
   p->state = RUNNABLE;
-  if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0) mqss_enqueue(p);
   sched();
   release(&p->lock);
 }
@@ -716,7 +715,6 @@ wakeup(void *chan)
       acquire(&p->lock);
       if(p->state == SLEEPING && p->chan == chan) {
         p->state = RUNNABLE;
-        if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0) mqss_enqueue(p);
       }
       release(&p->lock);
     }
@@ -738,7 +736,6 @@ kill(int pid)
       if(p->state == SLEEPING){
         // Wake process from sleep().
         p->state = RUNNABLE;
-        if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0) mqss_enqueue(p);
       }
       release(&p->lock);
       return 0;

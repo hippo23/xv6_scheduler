@@ -2,6 +2,7 @@
 #include "user/user.h"
 
 int main() {
+    schedlog(1000);
     volatile long long int dummy = 0;
     for (unsigned int i = 0; i < 100000000; i++) {
         for (unsigned int j = 0; j < 120; j++) {
