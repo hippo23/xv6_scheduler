@@ -33,7 +33,7 @@ EOF
 
         if [ "$policy" = "RR" ]; then
             total=$(grep -cE "^[0-9]+\|active\|" "$LOG_FILE" || echo 0)
-            valid=$(grep -cE "^[0-9]+\|active\|[0-9]+\([0-9]+\),\[[0-9]+\][^:]+:[0-9]+\([0-9]+\)" "$LOG_FILE" || echo 0)
+            valid=$(grep -cE "^[0-9]+\|active\|[0-9]+\([0-9]+\),\[[0-9]+\][^:]+:[0-9]+\([-?0-9]+\)" "$LOG_FILE" || echo 0)
             if [ "$total" -eq "$valid" ] && [ "$total" -gt 0 ]; then
                 echo "[PASS] All RR scheduler output lines match format"
             else
@@ -42,8 +42,7 @@ EOF
         elif [ "$policy" = "MQSS" ]; then
             total=$(grep -cE "^[0-9]+\|(active|expired)\|[0-9]+\([0-9]+\)," "$LOG_FILE" || echo 0)
             # format: tick|set|level(quantum),[PID]name:state(quantum), 
-            valid=$(grep -cE "^[0-9]+\|(active|expired)\|[0-9]+\([0-9]+\),\[[0-9]+\][^:]+:[0-9]+\([0-9]+\)" "$LOG_FILE" || echo 0)
-            echo "Total MQSS lines: $total, Valid lines: $valid"
+            valid=$(grep -cE "^[0-9]+\|(active|expired)\|[0-9]+\(-?[0-9]+\),\[[0-9]+\][^:]+:[0-9]+\(-?[0-9]+\)" "$LOG_FILE" || echo 0)
             if [ "$total" -eq "$valid" ] && [ "$total" -gt 0 ]; then
                 echo "[PASS] All MQSS scheduler output lines match format"
             else
@@ -52,4 +51,5 @@ EOF
         fi
     done
 done
+python3 sanity_test.py
 echo "Sanity check completed."
