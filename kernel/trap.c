@@ -119,7 +119,6 @@ usertrap(void)
           proc_q_exp(q, p);
           release(&q->lock);
           release(&act_set_lock);
-          yield();
         } else if (p->level_exp) {
           release(&q->lock);
           p->level_exp = 0;
@@ -133,7 +132,6 @@ usertrap(void)
           release(&p->lock);
           release(&q2->lock);
           release(&act_set_lock);
-          yield();
         } else {
           acquire(&p->lock);
           p->quantum--;
@@ -156,8 +154,8 @@ usertrap(void)
         release(&p->lock);
         release(&q2->lock);
         release(&act_set_lock);
-        yield();
       }
+      yield();
     } else {
       yield();
     }
@@ -261,7 +259,6 @@ kerneltrap()
           proc_q_exp(q, p);
           release(&q->lock);
           release(&act_set_lock);
-          yield();
         } else if (p->level_exp) {
           release(&q->lock);
           p->level_exp = 0;
@@ -275,7 +272,6 @@ kerneltrap()
           release(&p->lock);
           release(&q2->lock);
           release(&act_set_lock);
-          yield();
         } else {
           acquire(&p->lock);
           p->quantum--;
@@ -298,8 +294,8 @@ kerneltrap()
         release(&p->lock);
         release(&q2->lock);
         release(&act_set_lock);
-        yield();
       }
+      yield();
     } else {
       yield();
     }
