@@ -22,6 +22,8 @@ for policy in "${POLICIES[@]}"; do
     #CPUS=1 make SCHEDULING_POLICY=$policy qemu > /dev/null
     #echo "AAA"
 
+    #export QEMUOPTS="-nographic"
+
     for prog in "${PROGRAMS[@]}"; do
         echo "Running program: $prog under $policy"
 
@@ -31,14 +33,19 @@ for policy in "${POLICIES[@]}"; do
 
             logfile="$LOGDIR/${policy}-${prog}-${k}.txt"
             echo "Generating $logfile"
+            
+            #PROG="$prog" \
+            #SCHEDULING_POLICY="$policy" \
+            #./run_xv6_expect.exp > "$logfile" 2>&1
 
-            # Run xv6, run the program, and capture all xv6 output
-            #QEMUOPTS="-nographic -serial mon:stdio"
+            CPUS=1 make SCHEDULING_POLICY=$policy qemu > "$logfile"
+
+            #printf "%s\n" "$prog" "shutdown" | CPUS=1 make SCHEDULING_POLICY=$policy qemu > "$logfile" 2>&1
+
 #            CPUS=1 make SCHEDULING_POLICY=$policy qemu <<EOF > "$logfile"
 #$prog
 #shutdown
 #EOF
-            CPUS=1 make SCHEDULING_POLICY=$policy qemu > $logfile
 
         done
     done

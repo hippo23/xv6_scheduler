@@ -1,0 +1,27 @@
+#!/usr/bin/expect -f
+
+# to account for boot time
+set timeout 30
+
+set prog $env(PROG)
+set policy $env(SCHEDULING_POLICY)
+
+set qemu_cmd "env CPUS=1 SCHEDULING_POLICY=$policy make qemu"
+
+spawn -noecho {*}$qemu_cmd
+
+expect {
+    -re {^\$ } {}
+    timeout { puts "ERROR: xv6 shell never showed up"; exit 1 }
+}
+
+send -- "$prog\r"
+
+#expect {
+#    -re {^\$ $} {}
+#    timeout { puts "ERROR: no shell after program ran"; exit 1 }
+#}
+
+#send -- "shutdown\r"
+
+expect eof
