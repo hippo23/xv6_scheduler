@@ -1045,8 +1045,6 @@ forkret(void)
   if (first) {
     fsinit(ROOTDEV);
 
-    p->cwd = namei("/");
-
     first = 0;
     __sync_synchronize();
 
