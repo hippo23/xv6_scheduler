@@ -503,17 +503,49 @@ scheduler(void)
 
       if(!p)
       {
-        // check if expired set has items and move them to active set if they exist
-        struct proc *prev = &proc[NPROC];
-        for (struct proc *p2 = &proc[NPROC]; p2 < &proc[NPROC*2]; p2++) {
-          if (run_q_len >= NPROC)
-            break;
-          if (p2->state == UNUSED)
-            continue;
-          mqss_exp_dequeue(prev, p2);
-          mqss_enqueue(p2);
-          prev=p2;
+        // check if expired set has items and swap sets them to active set if they exist
+        if (exp_q_len > 0) {
+          struct proc *temp_head = exp_q_head;
+          struct proc *temp_tail = exp_q_tail;
+
+          // swapping heads and tails
+          exp_q_head = run_q_head;
+          exp_q_tail = run_q_tail;
+          run_q_head = temp_head;
+          run_q_tail = temp_tail;
+
+          // swapping lengths
+          int temp_len = exp_q_len;
+          exp_q_len = run_q_len;
+          run_q_len = temp_len;
+
+          // swapping proc table pointers
+          struct proc temp_proc[NPROC];
+          for (int i = 0; i < NPROC; i++) {
+            temp_proc[i] = proc[i];
+          }
+          
+          for (int i = 0; i < NPROC; i++) {
+            proc[i] = proc[i + NPROC];
+          }
+
+          for (int i = 0; i < NPROC; i++) {
+            proc[i + NPROC] = temp_proc[i];
+          }
+
+
+          struct proc *prev = proc;
+          for (struct proc *p2 = &proc[NPROC]; p2 < &proc[NPROC*2]; p2++) {
+            if (run_q_len >= NPROC)
+              break;
+            if (p2->state == UNUSED)
+              continue;
+            mqss_exp_dequeue(prev, p2);
+            mqss_enqueue(p2);
+            prev=p2;
+          }
         }
+        
 
         // continue if active set now has runnable items
         if (run_q_len) {
