@@ -15,5 +15,11 @@ int main()
     }
   }
   printf("test_cpu has finished execution\n");
+
+  for (int i = 0; i < 3; i++) {
+    wait(0);
+  }
+  shutdown();
+
   exit(0);
 }

@@ -14,25 +14,31 @@ for policy in "${POLICIES[@]}"; do
 
     # rebuild xv6 with the selected policy
     make clean > /dev/null      # this is where you throw away output apparently
-    make SCHEDULING_POLICY=$policy > /dev/null
+    #make SCHEDULING_POLICY=$policy > /dev/null
 
     # throwaway run
-    echo "Priming with throwaway run..."
-    (echo "shutdown"; sleep 1) | CPUS=1 make SCHEDULING_POLICY=$policy qemu > /dev/null
-    echo "AAA"
+    #echo "Priming with throwaway run..."
+    #(echo "shutdown"; sleep 1) | CPUS=1 make SCHEDULING_POLICY=$policy qemu > /dev/null
+    #CPUS=1 make SCHEDULING_POLICY=$policy qemu > /dev/null
+    #echo "AAA"
 
     for prog in "${PROGRAMS[@]}"; do
         echo "Running program: $prog under $policy"
 
         for ((k=1; k<=N; k++)); do
-            echo "im in"
+            echo "Running make clean"
+            make clean > /dev/null
+
             logfile="$LOGDIR/${policy}-${prog}-${k}.txt"
             echo "Generating $logfile"
 
             # Run xv6, run the program, and capture all xv6 output
-            CPUS=1 make qemu <<EOF > "$logfile"
-$prog
-EOF
+            #QEMUOPTS="-nographic -serial mon:stdio"
+#            CPUS=1 make SCHEDULING_POLICY=$policy qemu <<EOF > "$logfile"
+#$prog
+#shutdown
+#EOF
+            CPUS=1 make SCHEDULING_POLICY=$policy qemu > $logfile
 
         done
     done
