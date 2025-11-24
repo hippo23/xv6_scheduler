@@ -14,6 +14,7 @@
 #define USERSTACK    1     // user stack pages
 
 #ifndef SCHEDULING_POLICY
+    // default this to round robin
     #define SCHEDULING_POLICY "RR"
 #endif
 
