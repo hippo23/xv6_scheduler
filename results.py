@@ -24,6 +24,7 @@ METRICS = (
     "percentage_of_cpu_time",
 )
 
+
 class State(IntEnum):
     UNUSED = 0
     USED = 1
@@ -349,7 +350,7 @@ def plot(df: pd.DataFrame, outdir: str = "results_plots"):
                 zorder=5,
             )
 
-            plt.title(f"{policy} — {metric} (mean +- sd)")
+            plt.title(f"{policy} - {metric} (mean +- sd)")
             plt.xlabel("Program")
             plt.ylabel(metric)
             plt.xticks(rotation=30, ha="right")
