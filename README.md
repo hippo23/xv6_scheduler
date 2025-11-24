@@ -445,3 +445,19 @@
 ```
 
 ```
+
+
+#### [user/test_cpu.c]
+- `+` This is the CPU-bound program that increments a dummy value 60000000*120 times. It satisfies the specifications as it does it computations without any sleep() or pause() calls. It runs for around 180 ticks which is the same as the other test programs.
+
+#### [user/test_io.c]
+- `+` This is the IO-bound program that increments that sleeps for 180 ticks. It satisfies the specifications as it does has only sleep() call, simulating  time-consuming IO operation. It runs for around 180 ticks which is the same as the other test programs.
+
+#### [user/test_fork_cpu.c]
+- `+` This is the program that forks to create 6 CPU-bound processes. Those programs do nothing but increment a dummy variable to simulate CPU work. It runs for around 180 ticks which is the same as the other test programs.
+
+#### [user/test_fork_io.c]
+- `+` This is the program that forks to create 6 IO-bound processes. Those processes do nothing but sleep(). It runs for around 180 ticks which is the same as the other test programs.
+
+#### [user/test_background.c]
+- `+` This is the program that alternates between a sleep() call and a busy loop that increments a dummy variable. It runs for around 180 ticks which is the same as the other test programs.

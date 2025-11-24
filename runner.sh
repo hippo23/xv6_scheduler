@@ -1,11 +1,14 @@
 #!/bin/bash
 
-N=${N:-20}
+N=${N:-3}
 
-POLICIES=("RR" "MQSS")
-PROGRAMS=("test_cpu" "test_io" "test_fork_cpu" "test_fork_io" "test_bg")
+#POLICIES=("RR" "MQSS")
+#PROGRAMS=("test_cpu" "test_io" "test_fork_cpu" "test_fork_io" "test_bg")
 
 LOGDIR="runner_logs"
+
+POLICIES=("RR" "MQSS")
+PROGRAMS=("test_io")
 
 mkdir -p $LOGDIR
 
