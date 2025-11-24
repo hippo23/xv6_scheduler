@@ -19,7 +19,7 @@ struct queue queues[LEVELS * 2];
 extern void forkret(void);
 static void freeproc(struct proc *p);
 struct spinlock schedlog_lk;
-int schedlog_ctr = 100;
+int schedlog_ctr = 0;
 
 extern char trampoline[]; // trampoline.S
 
@@ -80,8 +80,6 @@ found:
   memset(&p->context, 0, sizeof(p->context));
   p->context.ra = (uint64)forkret;
   p->context.sp = p->kstack + PGSIZE;
-
-  printf("coming back from forkret\n");
 
   return p;
 }
@@ -313,8 +311,11 @@ void level_q_exp(struct queue *o)
   }
 
   if (!found){
-    transfer_runnable(o, 0, 1);
-    transfer_running(o, 0, 1);
+    struct queue *d = &queues[I_QUEUE(!act_set, MQSS_STARTING_LEVEL)];
+    acquire(&d->lock);
+    transfer_runnable(o, d);
+    transfer_running(o, d);
+    release(&d->lock);
   }
 
 
@@ -1065,7 +1066,7 @@ scheduler(void)
 {
   if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0)
   {
-    printf("Using Policy: %s\n", SCHEDULING_POLICY);
+    // printf("Using Policy: %s\n", SCHEDULING_POLICY);
     scheduler_mqss();
   }
   struct proc *p;
@@ -1082,6 +1083,21 @@ scheduler(void)
       if(p->state == RUNNABLE) {
         p->state = RUNNING;
         c->proc = p;
+
+        if (schedlog_ctr > 0) {
+          acquire(&schedlog_lk);
+          printf("%d|active|0(0)", ticks);
+          for (struct proc *p2 = &proc[NPROC]; p2 < &proc[NPROC]; p2++)
+          {
+            if (p2->state == UNUSED)
+              continue;
+            printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->quantum);
+          }
+          printf("\n");
+          schedlog_ctr--;
+          release(&schedlog_lk);
+        }
+
         swtch(&c->context, &p->context);
 
         c->proc = 0;
