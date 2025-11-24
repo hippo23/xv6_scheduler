@@ -523,7 +523,6 @@ mqss_userinit(void)
 int
 mqss_fork(void)
 {
-  printf("started forking\n");
   int i, pid;
   struct proc *np;
   struct proc *p = myproc();
@@ -582,7 +581,6 @@ mqss_fork(void)
 int
 priofork(int priority)
 {
-  printf("starting priofork\n");
   if (priority >= LEVELS)
     panic("priofork: priority is not a valid value\n");
 
@@ -638,7 +636,6 @@ priofork(int priority)
 
   release(&act_set_lock);
 
-  printf("finished priofork\n");
   return pid;
 }
 // ------- mqss ----------
@@ -848,6 +845,7 @@ vanilla_fork(void)
   np->state = RUNNABLE;
   release(&np->lock);
 
+  printf("finished forking\n");
   return pid;
 }
 
@@ -1033,7 +1031,7 @@ scheduler(void)
 {
   if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0)
   {
-    // printf("Using Policy: %s\n", SCHEDULING_POLICY);
+    printf("Using Policy: %s\n", SCHEDULING_POLICY);
     scheduler_mqss();
   }
   struct proc *p;
@@ -1054,7 +1052,7 @@ scheduler(void)
         acquire(&schedlog_lk);
         if (schedlog_ctr > 0) {
           printf("%d|active|0(0)", ticks);
-          for (struct proc *p2 = &proc[NPROC]; p2 < &proc[NPROC]; p2++)
+          for (struct proc *p2 = proc; p2 < &proc[NPROC]; p2++)
           {
             if (p2->state == UNUSED)
               continue;
@@ -1157,14 +1155,14 @@ sleep(void *chan, struct spinlock *lk)
     // else will
     acquire(&q->lock);
     if (!p->level_exp){
-      if (q->quantum < 0)
+      if (q->quantum <= 0)
       {
         level_q_exp(q);
       } else {
         // don't do anything
       }
 
-      if (p->quantum < 0)
+      if (p->quantum <= 0)
       {
         // printf("process quantum expired\n");
         proc_q_exp(q, p);
