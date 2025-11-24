@@ -4,16 +4,20 @@
 int N_PROC = 6;
 
 int f(){
-    volatile long long int dummy = 0;
-    for (unsigned int i = 0; i < 100000000; i++) {
-        for (unsigned int j = 0; j < 60; j++) {
-            dummy += 1;
-        }
+  volatile long long int dummy = 0;
+  for (unsigned int i = 0; i < 20000000; i++)
+  {
+    for (unsigned int j = 0; j < 58; j++)
+    {
+      dummy += 1;
     }
-    return dummy;
+  }
+return dummy;
 }
 
 int main() {
+    schedlog(999);
+
     for (int i = 0; i < N_PROC; i++){
         int pid = fork();
         if (pid < 0){
@@ -29,5 +33,11 @@ int main() {
         wait(0);
     }
     printf("test_fork_cpu has finished execution\n");
+
+    for (int i = 0; i < 3; i++) {
+        wait(0);
+    }
+    shutdown();    
+
     exit(0);
 }
