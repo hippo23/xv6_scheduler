@@ -22,20 +22,6 @@ prev = {}            # (pid,name) → (set, level, qleft)
 errors = []          # incorrect behavior
 replenishments = []  # correct behavior
 
-# track sets
-active_set = []
-expired_set = []
-prev_active_set = []
-prev_expired_set = []
-prev_runnable_active = False
-
-def detect_set_swap(tick, current_processes):
-    global active_set, expired_set
-    
-    runnable_active = [(pid, name) for (pid, name) in active_set for (c_pid, c_name, state) in current_processes if (pid, name) == (c_pid, c_name) and state in (3, 4)]
-    if not runnable_active:
-        
-
 def check_replenishment(key, tick, name, pid, prev_data, cur_data):
     prev_set, prev_level, prev_q = prev_data
     line_set, line_level, pqleft = cur_data
