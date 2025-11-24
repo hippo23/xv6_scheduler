@@ -19,7 +19,7 @@ struct queue queues[LEVELS * 2];
 extern void forkret(void);
 static void freeproc(struct proc *p);
 struct spinlock schedlog_lk;
-int schedlog_ctr = 100;
+int schedlog_ctr = 0;
 
 extern char trampoline[]; // trampoline.S
 
@@ -421,7 +421,7 @@ void scheduler_mqss(){
 
             }
           }
-          
+
           schedlog_ctr--;
           release(&schedlog_lk);
         }
