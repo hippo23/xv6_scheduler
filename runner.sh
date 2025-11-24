@@ -2,7 +2,7 @@
 
 N=${N:-20}
 
-POLICIES=("RR" "MQSS" "MLFQ")
+POLICIES=("RR" "MQSS")
 PROGRAMS=("test_cpu" "test_io" "test_fork_cpu" "test_fork_io" "test_bg")
 
 LOGDIR="runner_logs"
@@ -18,12 +18,14 @@ for policy in "${POLICIES[@]}"; do
 
     # throwaway run
     echo "Priming with throwaway run..."
-    CPUS=1 make qemu <<< "exit" > /dev/null
+    (echo "shutdown"; sleep 1) | CPUS=1 make SCHEDULING_POLICY=$policy qemu > /dev/null
+    echo "AAA"
 
     for prog in "${PROGRAMS[@]}"; do
         echo "Running program: $prog under $policy"
 
         for ((k=1; k<=N; k++)); do
+            echo "im in"
             logfile="$LOGDIR/${policy}-${prog}-${k}.txt"
             echo "Generating $logfile"
 
