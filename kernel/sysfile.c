@@ -461,9 +461,7 @@ sys_exec(void)
       goto bad;
   }
 
-  printf("starting exec\n");
   int ret = exec(path, argv);
-  printf("finished exec\n");
 
   for(i = 0; i < NELEM(argv) && argv[i] != 0; i++)
     kfree(argv[i]);
