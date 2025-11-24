@@ -1,155 +1,151 @@
-riscv64-unknown-elf-gcc -g -c -o kernel/entry.o kernel/entry.S
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/start.o kernel/start.c
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/console.o kernel/console.c
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/printf.o kernel/printf.c
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/uart.o kernel/uart.c
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/kalloc.o kernel/kalloc.c
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/spinlock.o kernel/spinlock.c
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/string.o kernel/string.c
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/main.o kernel/main.c
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/vm.o kernel/vm.c
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/proc.o kernel/proc.c
-riscv64-unknown-elf-gcc -g -c -o kernel/swtch.o kernel/swtch.S
-riscv64-unknown-elf-gcc -g -c -o kernel/trampoline.o kernel/trampoline.S
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/trap.o kernel/trap.c
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/syscall.o kernel/syscall.c
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/sysproc.o kernel/sysproc.c
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/bio.o kernel/bio.c
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/fs.o kernel/fs.c
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/log.o kernel/log.c
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/sleeplock.o kernel/sleeplock.c
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/file.o kernel/file.c
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/pipe.o kernel/pipe.c
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/exec.o kernel/exec.c
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/sysfile.o kernel/sysfile.c
-riscv64-unknown-elf-gcc -g -c -o kernel/kernelvec.o kernel/kernelvec.S
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/plic.o kernel/plic.c
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/virtio_disk.o kernel/virtio_disk.c
-riscv64-unknown-elf-ld -z max-page-size=4096 -T kernel/kernel.ld -o kernel/kernel kernel/entry.o kernel/start.o kernel/console.o kernel/printf.o kernel/uart.o kernel/kalloc.o kernel/spinlock.o kernel/string.o kernel/main.o kernel/vm.o kernel/proc.o kernel/swtch.o kernel/trampoline.o kernel/trap.o kernel/syscall.o kernel/sysproc.o kernel/bio.o kernel/fs.o kernel/log.o kernel/sleeplock.o kernel/file.o kernel/pipe.o kernel/exec.o kernel/sysfile.o kernel/kernelvec.o kernel/plic.o kernel/virtio_disk.o 
-riscv64-unknown-elf-objdump -S kernel/kernel > kernel/kernel.asm
-riscv64-unknown-elf-objdump -t kernel/kernel | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > kernel/kernel.sym
+riscv64-linux-gnu-gcc -g -c -o kernel/entry.o kernel/entry.S
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/start.o kernel/start.c
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/console.o kernel/console.c
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/printf.o kernel/printf.c
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/uart.o kernel/uart.c
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/kalloc.o kernel/kalloc.c
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/spinlock.o kernel/spinlock.c
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/string.o kernel/string.c
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/main.o kernel/main.c
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/vm.o kernel/vm.c
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/proc.o kernel/proc.c
+riscv64-linux-gnu-gcc -g -c -o kernel/swtch.o kernel/swtch.S
+riscv64-linux-gnu-gcc -g -c -o kernel/trampoline.o kernel/trampoline.S
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/trap.o kernel/trap.c
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/syscall.o kernel/syscall.c
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/sysproc.o kernel/sysproc.c
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/bio.o kernel/bio.c
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/fs.o kernel/fs.c
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/log.o kernel/log.c
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/sleeplock.o kernel/sleeplock.c
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/file.o kernel/file.c
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/pipe.o kernel/pipe.c
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/exec.o kernel/exec.c
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/sysfile.o kernel/sysfile.c
+riscv64-linux-gnu-gcc -g -c -o kernel/kernelvec.o kernel/kernelvec.S
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/plic.o kernel/plic.c
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o kernel/virtio_disk.o kernel/virtio_disk.c
+riscv64-linux-gnu-ld -z max-page-size=4096 -T kernel/kernel.ld -o kernel/kernel kernel/entry.o kernel/start.o kernel/console.o kernel/printf.o kernel/uart.o kernel/kalloc.o kernel/spinlock.o kernel/string.o kernel/main.o kernel/vm.o kernel/proc.o kernel/swtch.o kernel/trampoline.o kernel/trap.o kernel/syscall.o kernel/sysproc.o kernel/bio.o kernel/fs.o kernel/log.o kernel/sleeplock.o kernel/file.o kernel/pipe.o kernel/exec.o kernel/sysfile.o kernel/kernelvec.o kernel/plic.o kernel/virtio_disk.o 
+riscv64-linux-gnu-objdump -S kernel/kernel > kernel/kernel.asm
+riscv64-linux-gnu-objdump -t kernel/kernel | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > kernel/kernel.sym
 gcc -I. -o mkfs/mkfs mkfs/mkfs.c
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/ulib.o user/ulib.c
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/ulib.o user/ulib.c
 perl user/usys.pl > user/usys.S
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\" -c -o user/usys.o user/usys.S
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/printf.o user/printf.c
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/umalloc.o user/umalloc.c
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/cat.o user/cat.c
-riscv64-unknown-elf-ld -z max-page-size=4096 -T user/user.ld -o user/_cat user/cat.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
-riscv64-unknown-elf-objdump -S user/_cat > user/cat.asm
-riscv64-unknown-elf-objdump -t user/_cat | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/cat.sym
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/echo.o user/echo.c
-riscv64-unknown-elf-ld -z max-page-size=4096 -T user/user.ld -o user/_echo user/echo.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
-riscv64-unknown-elf-objdump -S user/_echo > user/echo.asm
-riscv64-unknown-elf-objdump -t user/_echo | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/echo.sym
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/forktest.o user/forktest.c
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\" -c -o user/usys.o user/usys.S
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/printf.o user/printf.c
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/umalloc.o user/umalloc.c
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/cat.o user/cat.c
+riscv64-linux-gnu-ld -z max-page-size=4096 -T user/user.ld -o user/_cat user/cat.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
+riscv64-linux-gnu-objdump -S user/_cat > user/cat.asm
+riscv64-linux-gnu-objdump -t user/_cat | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/cat.sym
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/echo.o user/echo.c
+riscv64-linux-gnu-ld -z max-page-size=4096 -T user/user.ld -o user/_echo user/echo.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
+riscv64-linux-gnu-objdump -S user/_echo > user/echo.asm
+riscv64-linux-gnu-objdump -t user/_echo | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/echo.sym
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/forktest.o user/forktest.c
 # forktest has less library code linked in - needs to be small
 # in order to be able to max out the proc table.
-riscv64-unknown-elf-ld -z max-page-size=4096 -N -e main -Ttext 0 -o user/_forktest user/forktest.o user/ulib.o user/usys.o
-riscv64-unknown-elf-objdump -S user/_forktest > user/forktest.asm
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/grep.o user/grep.c
-riscv64-unknown-elf-ld -z max-page-size=4096 -T user/user.ld -o user/_grep user/grep.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
-riscv64-unknown-elf-objdump -S user/_grep > user/grep.asm
-riscv64-unknown-elf-objdump -t user/_grep | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/grep.sym
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/init.o user/init.c
-riscv64-unknown-elf-ld -z max-page-size=4096 -T user/user.ld -o user/_init user/init.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
-riscv64-unknown-elf-objdump -S user/_init > user/init.asm
-riscv64-unknown-elf-objdump -t user/_init | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/init.sym
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/kill.o user/kill.c
-riscv64-unknown-elf-ld -z max-page-size=4096 -T user/user.ld -o user/_kill user/kill.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
-riscv64-unknown-elf-objdump -S user/_kill > user/kill.asm
-riscv64-unknown-elf-objdump -t user/_kill | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/kill.sym
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/ln.o user/ln.c
-riscv64-unknown-elf-ld -z max-page-size=4096 -T user/user.ld -o user/_ln user/ln.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
-riscv64-unknown-elf-objdump -S user/_ln > user/ln.asm
-riscv64-unknown-elf-objdump -t user/_ln | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/ln.sym
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/ls.o user/ls.c
-riscv64-unknown-elf-ld -z max-page-size=4096 -T user/user.ld -o user/_ls user/ls.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
-riscv64-unknown-elf-objdump -S user/_ls > user/ls.asm
-riscv64-unknown-elf-objdump -t user/_ls | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/ls.sym
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/mkdir.o user/mkdir.c
-riscv64-unknown-elf-ld -z max-page-size=4096 -T user/user.ld -o user/_mkdir user/mkdir.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
-riscv64-unknown-elf-objdump -S user/_mkdir > user/mkdir.asm
-riscv64-unknown-elf-objdump -t user/_mkdir | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/mkdir.sym
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/rm.o user/rm.c
-riscv64-unknown-elf-ld -z max-page-size=4096 -T user/user.ld -o user/_rm user/rm.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
-riscv64-unknown-elf-objdump -S user/_rm > user/rm.asm
-riscv64-unknown-elf-objdump -t user/_rm | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/rm.sym
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/sh.o user/sh.c
-riscv64-unknown-elf-ld -z max-page-size=4096 -T user/user.ld -o user/_sh user/sh.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
-riscv64-unknown-elf-objdump -S user/_sh > user/sh.asm
-riscv64-unknown-elf-objdump -t user/_sh | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/sh.sym
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/stressfs.o user/stressfs.c
-riscv64-unknown-elf-ld -z max-page-size=4096 -T user/user.ld -o user/_stressfs user/stressfs.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
-riscv64-unknown-elf-objdump -S user/_stressfs > user/stressfs.asm
-riscv64-unknown-elf-objdump -t user/_stressfs | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/stressfs.sym
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/usertests.o user/usertests.c
-riscv64-unknown-elf-ld -z max-page-size=4096 -T user/user.ld -o user/_usertests user/usertests.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
-riscv64-unknown-elf-objdump -S user/_usertests > user/usertests.asm
-riscv64-unknown-elf-objdump -t user/_usertests | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/usertests.sym
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/grind.o user/grind.c
-riscv64-unknown-elf-ld -z max-page-size=4096 -T user/user.ld -o user/_grind user/grind.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
-riscv64-unknown-elf-objdump -S user/_grind > user/grind.asm
-riscv64-unknown-elf-objdump -t user/_grind | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/grind.sym
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/wc.o user/wc.c
-riscv64-unknown-elf-ld -z max-page-size=4096 -T user/user.ld -o user/_wc user/wc.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
-riscv64-unknown-elf-objdump -S user/_wc > user/wc.asm
-riscv64-unknown-elf-objdump -t user/_wc | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/wc.sym
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/zombie.o user/zombie.c
-riscv64-unknown-elf-ld -z max-page-size=4096 -T user/user.ld -o user/_zombie user/zombie.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
-riscv64-unknown-elf-objdump -S user/_zombie > user/zombie.asm
-riscv64-unknown-elf-objdump -t user/_zombie | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/zombie.sym
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/shutdown.o user/shutdown.c
-riscv64-unknown-elf-ld -z max-page-size=4096 -T user/user.ld -o user/_shutdown user/shutdown.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
-riscv64-unknown-elf-objdump -S user/_shutdown > user/shutdown.asm
-riscv64-unknown-elf-objdump -t user/_shutdown | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/shutdown.sym
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/tfc.o user/tfc.c
-riscv64-unknown-elf-ld -z max-page-size=4096 -T user/user.ld -o user/_tfc user/tfc.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
-riscv64-unknown-elf-objdump -S user/_tfc > user/tfc.asm
-riscv64-unknown-elf-objdump -t user/_tfc | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/tfc.sym
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/tfi.o user/tfi.c
-riscv64-unknown-elf-ld -z max-page-size=4096 -T user/user.ld -o user/_tfi user/tfi.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
-riscv64-unknown-elf-objdump -S user/_tfi > user/tfi.asm
-riscv64-unknown-elf-objdump -t user/_tfi | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/tfi.sym
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/tback.o user/tback.c
-riscv64-unknown-elf-ld -z max-page-size=4096 -T user/user.ld -o user/_tback user/tback.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
-riscv64-unknown-elf-objdump -S user/_tback > user/tback.asm
-riscv64-unknown-elf-objdump -t user/_tback | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/tback.sym
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/lab2.o user/lab2.c
-riscv64-unknown-elf-ld -z max-page-size=4096 -T user/user.ld -o user/_lab2 user/lab2.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
-riscv64-unknown-elf-objdump -S user/_lab2 > user/lab2.asm
-riscv64-unknown-elf-objdump -t user/_lab2 | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/lab2.sym
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/test_cpu.o user/test_cpu.c
-riscv64-unknown-elf-ld -z max-page-size=4096 -T user/user.ld -o user/_test_cpu user/test_cpu.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
-riscv64-unknown-elf-objdump -S user/_test_cpu > user/test_cpu.asm
-riscv64-unknown-elf-objdump -t user/_test_cpu | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/test_cpu.sym
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/test_io.o user/test_io.c
-riscv64-unknown-elf-ld -z max-page-size=4096 -T user/user.ld -o user/_test_io user/test_io.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
-riscv64-unknown-elf-objdump -S user/_test_io > user/test_io.asm
-riscv64-unknown-elf-objdump -t user/_test_io | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/test_io.sym
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/test_bg.o user/test_bg.c
-riscv64-unknown-elf-ld -z max-page-size=4096 -T user/user.ld -o user/_test_bg user/test_bg.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
-riscv64-unknown-elf-objdump -S user/_test_bg > user/test_bg.asm
-riscv64-unknown-elf-objdump -t user/_test_bg | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/test_bg.sym
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/test_fork_cpu.o user/test_fork_cpu.c
-riscv64-unknown-elf-ld -z max-page-size=4096 -T user/user.ld -o user/_test_fork_cpu user/test_fork_cpu.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
-riscv64-unknown-elf-objdump -S user/_test_fork_cpu > user/test_fork_cpu.asm
-riscv64-unknown-elf-objdump -t user/_test_fork_cpu | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/test_fork_cpu.sym
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/test_fork_io.o user/test_fork_io.c
-riscv64-unknown-elf-ld -z max-page-size=4096 -T user/user.ld -o user/_test_fork_io user/test_fork_io.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
-riscv64-unknown-elf-objdump -S user/_test_fork_io > user/test_fork_io.asm
-riscv64-unknown-elf-objdump -t user/_test_fork_io | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/test_fork_io.sym
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/pfork.o user/pfork.c
-riscv64-unknown-elf-ld -z max-page-size=4096 -T user/user.ld -o user/_pfork user/pfork.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
-riscv64-unknown-elf-objdump -S user/_pfork > user/pfork.asm
-riscv64-unknown-elf-objdump -t user/_pfork | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/pfork.sym
-riscv64-unknown-elf-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/test_fork.o user/test_fork.c
-riscv64-unknown-elf-ld -z max-page-size=4096 -T user/user.ld -o user/_test_fork user/test_fork.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
-riscv64-unknown-elf-objdump -S user/_test_fork > user/test_fork.asm
-riscv64-unknown-elf-objdump -t user/_test_fork | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/test_fork.sym
-mkfs/mkfs fs.img README.md user/_cat user/_echo user/_forktest user/_grep user/_init user/_kill user/_ln user/_ls user/_mkdir user/_rm user/_sh user/_stressfs user/_usertests user/_grind user/_wc user/_zombie user/_shutdown user/_tfc user/_tfi user/_tback user/_lab2 user/_test_cpu user/_test_io user/_test_bg user/_test_fork_cpu user/_test_fork_io user/_pfork user/_test_fork 
+riscv64-linux-gnu-ld -z max-page-size=4096 -N -e main -Ttext 0 -o user/_forktest user/forktest.o user/ulib.o user/usys.o
+riscv64-linux-gnu-objdump -S user/_forktest > user/forktest.asm
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/grep.o user/grep.c
+riscv64-linux-gnu-ld -z max-page-size=4096 -T user/user.ld -o user/_grep user/grep.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
+riscv64-linux-gnu-objdump -S user/_grep > user/grep.asm
+riscv64-linux-gnu-objdump -t user/_grep | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/grep.sym
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/init.o user/init.c
+riscv64-linux-gnu-ld -z max-page-size=4096 -T user/user.ld -o user/_init user/init.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
+riscv64-linux-gnu-objdump -S user/_init > user/init.asm
+riscv64-linux-gnu-objdump -t user/_init | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/init.sym
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/kill.o user/kill.c
+riscv64-linux-gnu-ld -z max-page-size=4096 -T user/user.ld -o user/_kill user/kill.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
+riscv64-linux-gnu-objdump -S user/_kill > user/kill.asm
+riscv64-linux-gnu-objdump -t user/_kill | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/kill.sym
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/ln.o user/ln.c
+riscv64-linux-gnu-ld -z max-page-size=4096 -T user/user.ld -o user/_ln user/ln.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
+riscv64-linux-gnu-objdump -S user/_ln > user/ln.asm
+riscv64-linux-gnu-objdump -t user/_ln | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/ln.sym
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/ls.o user/ls.c
+riscv64-linux-gnu-ld -z max-page-size=4096 -T user/user.ld -o user/_ls user/ls.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
+riscv64-linux-gnu-objdump -S user/_ls > user/ls.asm
+riscv64-linux-gnu-objdump -t user/_ls | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/ls.sym
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/mkdir.o user/mkdir.c
+riscv64-linux-gnu-ld -z max-page-size=4096 -T user/user.ld -o user/_mkdir user/mkdir.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
+riscv64-linux-gnu-objdump -S user/_mkdir > user/mkdir.asm
+riscv64-linux-gnu-objdump -t user/_mkdir | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/mkdir.sym
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/rm.o user/rm.c
+riscv64-linux-gnu-ld -z max-page-size=4096 -T user/user.ld -o user/_rm user/rm.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
+riscv64-linux-gnu-objdump -S user/_rm > user/rm.asm
+riscv64-linux-gnu-objdump -t user/_rm | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/rm.sym
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/sh.o user/sh.c
+riscv64-linux-gnu-ld -z max-page-size=4096 -T user/user.ld -o user/_sh user/sh.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
+riscv64-linux-gnu-objdump -S user/_sh > user/sh.asm
+riscv64-linux-gnu-objdump -t user/_sh | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/sh.sym
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/stressfs.o user/stressfs.c
+riscv64-linux-gnu-ld -z max-page-size=4096 -T user/user.ld -o user/_stressfs user/stressfs.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
+riscv64-linux-gnu-objdump -S user/_stressfs > user/stressfs.asm
+riscv64-linux-gnu-objdump -t user/_stressfs | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/stressfs.sym
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/usertests.o user/usertests.c
+riscv64-linux-gnu-ld -z max-page-size=4096 -T user/user.ld -o user/_usertests user/usertests.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
+riscv64-linux-gnu-objdump -S user/_usertests > user/usertests.asm
+riscv64-linux-gnu-objdump -t user/_usertests | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/usertests.sym
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/grind.o user/grind.c
+riscv64-linux-gnu-ld -z max-page-size=4096 -T user/user.ld -o user/_grind user/grind.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
+riscv64-linux-gnu-objdump -S user/_grind > user/grind.asm
+riscv64-linux-gnu-objdump -t user/_grind | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/grind.sym
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/wc.o user/wc.c
+riscv64-linux-gnu-ld -z max-page-size=4096 -T user/user.ld -o user/_wc user/wc.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
+riscv64-linux-gnu-objdump -S user/_wc > user/wc.asm
+riscv64-linux-gnu-objdump -t user/_wc | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/wc.sym
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/zombie.o user/zombie.c
+riscv64-linux-gnu-ld -z max-page-size=4096 -T user/user.ld -o user/_zombie user/zombie.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
+riscv64-linux-gnu-objdump -S user/_zombie > user/zombie.asm
+riscv64-linux-gnu-objdump -t user/_zombie | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/zombie.sym
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/shutdown.o user/shutdown.c
+riscv64-linux-gnu-ld -z max-page-size=4096 -T user/user.ld -o user/_shutdown user/shutdown.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
+riscv64-linux-gnu-objdump -S user/_shutdown > user/shutdown.asm
+riscv64-linux-gnu-objdump -t user/_shutdown | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/shutdown.sym
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/tfc.o user/tfc.c
+riscv64-linux-gnu-ld -z max-page-size=4096 -T user/user.ld -o user/_tfc user/tfc.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
+riscv64-linux-gnu-objdump -S user/_tfc > user/tfc.asm
+riscv64-linux-gnu-objdump -t user/_tfc | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/tfc.sym
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/tfi.o user/tfi.c
+riscv64-linux-gnu-ld -z max-page-size=4096 -T user/user.ld -o user/_tfi user/tfi.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
+riscv64-linux-gnu-objdump -S user/_tfi > user/tfi.asm
+riscv64-linux-gnu-objdump -t user/_tfi | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/tfi.sym
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/tback.o user/tback.c
+riscv64-linux-gnu-ld -z max-page-size=4096 -T user/user.ld -o user/_tback user/tback.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
+riscv64-linux-gnu-objdump -S user/_tback > user/tback.asm
+riscv64-linux-gnu-objdump -t user/_tback | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/tback.sym
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/lab2.o user/lab2.c
+riscv64-linux-gnu-ld -z max-page-size=4096 -T user/user.ld -o user/_lab2 user/lab2.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
+riscv64-linux-gnu-objdump -S user/_lab2 > user/lab2.asm
+riscv64-linux-gnu-objdump -t user/_lab2 | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/lab2.sym
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/test_cpu.o user/test_cpu.c
+riscv64-linux-gnu-ld -z max-page-size=4096 -T user/user.ld -o user/_test_cpu user/test_cpu.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
+riscv64-linux-gnu-objdump -S user/_test_cpu > user/test_cpu.asm
+riscv64-linux-gnu-objdump -t user/_test_cpu | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/test_cpu.sym
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/test_io.o user/test_io.c
+riscv64-linux-gnu-ld -z max-page-size=4096 -T user/user.ld -o user/_test_io user/test_io.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
+riscv64-linux-gnu-objdump -S user/_test_io > user/test_io.asm
+riscv64-linux-gnu-objdump -t user/_test_io | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/test_io.sym
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/test_bg.o user/test_bg.c
+riscv64-linux-gnu-ld -z max-page-size=4096 -T user/user.ld -o user/_test_bg user/test_bg.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
+riscv64-linux-gnu-objdump -S user/_test_bg > user/test_bg.asm
+riscv64-linux-gnu-objdump -t user/_test_bg | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/test_bg.sym
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/test_fork_cpu.o user/test_fork_cpu.c
+riscv64-linux-gnu-ld -z max-page-size=4096 -T user/user.ld -o user/_test_fork_cpu user/test_fork_cpu.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
+riscv64-linux-gnu-objdump -S user/_test_fork_cpu > user/test_fork_cpu.asm
+riscv64-linux-gnu-objdump -t user/_test_fork_cpu | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/test_fork_cpu.sym
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/test_fork_io.o user/test_fork_io.c
+riscv64-linux-gnu-ld -z max-page-size=4096 -T user/user.ld -o user/_test_fork_io user/test_fork_io.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
+riscv64-linux-gnu-objdump -S user/_test_fork_io > user/test_fork_io.asm
+riscv64-linux-gnu-objdump -t user/_test_fork_io | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/test_fork_io.sym
+riscv64-linux-gnu-gcc -Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie -DSCHEDULING_POLICY=\"MQSS\"   -c -o user/pfork.o user/pfork.c
+riscv64-linux-gnu-ld -z max-page-size=4096 -T user/user.ld -o user/_pfork user/pfork.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
+riscv64-linux-gnu-objdump -S user/_pfork > user/pfork.asm
+riscv64-linux-gnu-objdump -t user/_pfork | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/pfork.sym
+mkfs/mkfs fs.img README user/_cat user/_echo user/_forktest user/_grep user/_init user/_kill user/_ln user/_ls user/_mkdir user/_rm user/_sh user/_stressfs user/_usertests user/_grind user/_wc user/_zombie user/_shutdown user/_tfc user/_tfi user/_tback user/_lab2 user/_test_cpu user/_test_io user/_test_bg user/_test_fork_cpu user/_test_fork_io user/_pfork 
 nmeta 46 (boot, super, log blocks 30, inode blocks 13, bitmap blocks 1) blocks 1954 total 2000
-balloc: first 1282 blocks have been allocated
+balloc: first 1154 blocks have been allocated
 balloc: write bitmap block at sector 45
 qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
 
@@ -157,49 +153,37 @@ xv6 kernel is booting
 
 Using Policy: MQSS
 init: starting sh
-2|active|0(500)
-2|active|1(500)
-2|active|2(500)
-2|active|3(500)
-2|active|4(500)
-2|active|5(500)
-2|expired|0(500),[1]init:2(10),[2]test_io:4(10)
-2|expired|1(500)
-2|expired|2(500)
-2|expired|3(500)
-2|expired|4(500)
-2|expired|5(500)
-3|active|0(500)
+3|active|0(500),[1]init:2(10),[2]test_io:4(10)
 3|active|1(500)
 3|active|2(500)
 3|active|3(500)
 3|active|4(500)
 3|active|5(500)
-3|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+3|expired|0(500)
 3|expired|1(500)
 3|expired|2(500)
 3|expired|3(500)
 3|expired|4(500)
 3|expired|5(500)
-4|active|0(500)
+4|active|0(500),[1]init:2(10),[2]test_io:4(10)
 4|active|1(500)
 4|active|2(500)
 4|active|3(500)
 4|active|4(500)
 4|active|5(500)
-4|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+4|expired|0(500)
 4|expired|1(500)
 4|expired|2(500)
 4|expired|3(500)
 4|expired|4(500)
 4|expired|5(500)
-5|active|0(500)
+5|active|0(500),[1]init:2(10),[2]test_io:4(10)
 5|active|1(500)
 5|active|2(500)
 5|active|3(500)
 5|active|4(500)
 5|active|5(500)
-5|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+5|expired|0(500)
 5|expired|1(500)
 5|expired|2(500)
 5|expired|3(500)
@@ -229,13 +213,13 @@ init: starting sh
 7|expired|3(500)
 7|expired|4(500)
 7|expired|5(500)
-8|active|0(500)
+8|active|0(500),[1]init:2(10),[2]test_io:4(10)
 8|active|1(500)
 8|active|2(500)
 8|active|3(500)
 8|active|4(500)
 8|active|5(500)
-8|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+8|expired|0(500)
 8|expired|1(500)
 8|expired|2(500)
 8|expired|3(500)
@@ -253,13 +237,13 @@ init: starting sh
 9|expired|3(500)
 9|expired|4(500)
 9|expired|5(500)
-10|active|0(500)
+10|active|0(500),[1]init:2(10),[2]test_io:4(10)
 10|active|1(500)
 10|active|2(500)
 10|active|3(500)
 10|active|4(500)
 10|active|5(500)
-10|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+10|expired|0(500)
 10|expired|1(500)
 10|expired|2(500)
 10|expired|3(500)
@@ -277,13 +261,13 @@ init: starting sh
 11|expired|3(500)
 11|expired|4(500)
 11|expired|5(500)
-12|active|0(500)
+12|active|0(500),[1]init:2(10),[2]test_io:4(10)
 12|active|1(500)
 12|active|2(500)
 12|active|3(500)
 12|active|4(500)
 12|active|5(500)
-12|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+12|expired|0(500)
 12|expired|1(500)
 12|expired|2(500)
 12|expired|3(500)
@@ -313,49 +297,49 @@ init: starting sh
 14|expired|3(500)
 14|expired|4(500)
 14|expired|5(500)
-15|active|0(500)
+15|active|0(500),[1]init:2(10),[2]test_io:4(10)
 15|active|1(500)
 15|active|2(500)
 15|active|3(500)
 15|active|4(500)
 15|active|5(500)
-15|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+15|expired|0(500)
 15|expired|1(500)
 15|expired|2(500)
 15|expired|3(500)
 15|expired|4(500)
 15|expired|5(500)
-16|active|0(500)
+16|active|0(500),[1]init:2(10),[2]test_io:4(10)
 16|active|1(500)
 16|active|2(500)
 16|active|3(500)
 16|active|4(500)
 16|active|5(500)
-16|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+16|expired|0(500)
 16|expired|1(500)
 16|expired|2(500)
 16|expired|3(500)
 16|expired|4(500)
 16|expired|5(500)
-17|active|0(500)
+17|active|0(500),[1]init:2(10),[2]test_io:4(10)
 17|active|1(500)
 17|active|2(500)
 17|active|3(500)
 17|active|4(500)
 17|active|5(500)
-17|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+17|expired|0(500)
 17|expired|1(500)
 17|expired|2(500)
 17|expired|3(500)
 17|expired|4(500)
 17|expired|5(500)
-18|active|0(500)
+18|active|0(500),[1]init:2(10),[2]test_io:4(10)
 18|active|1(500)
 18|active|2(500)
 18|active|3(500)
 18|active|4(500)
 18|active|5(500)
-18|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+18|expired|0(500)
 18|expired|1(500)
 18|expired|2(500)
 18|expired|3(500)
@@ -373,13 +357,13 @@ init: starting sh
 19|expired|3(500)
 19|expired|4(500)
 19|expired|5(500)
-20|active|0(500)
+20|active|0(500),[1]init:2(10),[2]test_io:4(10)
 20|active|1(500)
 20|active|2(500)
 20|active|3(500)
 20|active|4(500)
 20|active|5(500)
-20|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+20|expired|0(500)
 20|expired|1(500)
 20|expired|2(500)
 20|expired|3(500)
@@ -397,25 +381,25 @@ init: starting sh
 21|expired|3(500)
 21|expired|4(500)
 21|expired|5(500)
-22|active|0(500)
+22|active|0(500),[1]init:2(10),[2]test_io:4(10)
 22|active|1(500)
 22|active|2(500)
 22|active|3(500)
 22|active|4(500)
 22|active|5(500)
-22|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+22|expired|0(500)
 22|expired|1(500)
 22|expired|2(500)
 22|expired|3(500)
 22|expired|4(500)
 22|expired|5(500)
-23|active|0(500)
+23|active|0(500),[1]init:2(10),[2]test_io:4(10)
 23|active|1(500)
 23|active|2(500)
 23|active|3(500)
 23|active|4(500)
 23|active|5(500)
-23|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+23|expired|0(500)
 23|expired|1(500)
 23|expired|2(500)
 23|expired|3(500)
@@ -445,13 +429,13 @@ init: starting sh
 25|expired|3(500)
 25|expired|4(500)
 25|expired|5(500)
-26|active|0(500)
+26|active|0(500),[1]init:2(10),[2]test_io:4(10)
 26|active|1(500)
 26|active|2(500)
 26|active|3(500)
 26|active|4(500)
 26|active|5(500)
-26|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+26|expired|0(500)
 26|expired|1(500)
 26|expired|2(500)
 26|expired|3(500)
@@ -469,13 +453,13 @@ init: starting sh
 27|expired|3(500)
 27|expired|4(500)
 27|expired|5(500)
-28|active|0(500)
+28|active|0(500),[1]init:2(10),[2]test_io:4(10)
 28|active|1(500)
 28|active|2(500)
 28|active|3(500)
 28|active|4(500)
 28|active|5(500)
-28|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+28|expired|0(500)
 28|expired|1(500)
 28|expired|2(500)
 28|expired|3(500)
@@ -493,25 +477,25 @@ init: starting sh
 29|expired|3(500)
 29|expired|4(500)
 29|expired|5(500)
-30|active|0(500)
+30|active|0(500),[1]init:2(10),[2]test_io:4(10)
 30|active|1(500)
 30|active|2(500)
 30|active|3(500)
 30|active|4(500)
 30|active|5(500)
-30|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+30|expired|0(500)
 30|expired|1(500)
 30|expired|2(500)
 30|expired|3(500)
 30|expired|4(500)
 30|expired|5(500)
-31|active|0(500)
+31|active|0(500),[1]init:2(10),[2]test_io:4(10)
 31|active|1(500)
 31|active|2(500)
 31|active|3(500)
 31|active|4(500)
 31|active|5(500)
-31|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+31|expired|0(500)
 31|expired|1(500)
 31|expired|2(500)
 31|expired|3(500)
@@ -529,13 +513,13 @@ init: starting sh
 32|expired|3(500)
 32|expired|4(500)
 32|expired|5(500)
-33|active|0(500)
+33|active|0(500),[1]init:2(10),[2]test_io:4(10)
 33|active|1(500)
 33|active|2(500)
 33|active|3(500)
 33|active|4(500)
 33|active|5(500)
-33|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+33|expired|0(500)
 33|expired|1(500)
 33|expired|2(500)
 33|expired|3(500)
@@ -565,73 +549,73 @@ init: starting sh
 35|expired|3(500)
 35|expired|4(500)
 35|expired|5(500)
-36|active|0(500)
+36|active|0(500),[1]init:2(10),[2]test_io:4(10)
 36|active|1(500)
 36|active|2(500)
 36|active|3(500)
 36|active|4(500)
 36|active|5(500)
-36|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+36|expired|0(500)
 36|expired|1(500)
 36|expired|2(500)
 36|expired|3(500)
 36|expired|4(500)
 36|expired|5(500)
-37|active|0(500)
+37|active|0(500),[1]init:2(10),[2]test_io:4(10)
 37|active|1(500)
 37|active|2(500)
 37|active|3(500)
 37|active|4(500)
 37|active|5(500)
-37|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+37|expired|0(500)
 37|expired|1(500)
 37|expired|2(500)
 37|expired|3(500)
 37|expired|4(500)
 37|expired|5(500)
-38|active|0(500)
+38|active|0(500),[1]init:2(10),[2]test_io:4(10)
 38|active|1(500)
 38|active|2(500)
 38|active|3(500)
 38|active|4(500)
 38|active|5(500)
-38|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+38|expired|0(500)
 38|expired|1(500)
 38|expired|2(500)
 38|expired|3(500)
 38|expired|4(500)
 38|expired|5(500)
-39|active|0(500)
+39|active|0(500),[1]init:2(10),[2]test_io:4(10)
 39|active|1(500)
 39|active|2(500)
 39|active|3(500)
 39|active|4(500)
 39|active|5(500)
-39|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+39|expired|0(500)
 39|expired|1(500)
 39|expired|2(500)
 39|expired|3(500)
 39|expired|4(500)
 39|expired|5(500)
-40|active|0(500)
+40|active|0(500),[1]init:2(10),[2]test_io:4(10)
 40|active|1(500)
 40|active|2(500)
 40|active|3(500)
 40|active|4(500)
 40|active|5(500)
-40|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+40|expired|0(500)
 40|expired|1(500)
 40|expired|2(500)
 40|expired|3(500)
 40|expired|4(500)
 40|expired|5(500)
-41|active|0(500)
+41|active|0(500),[1]init:2(10),[2]test_io:4(10)
 41|active|1(500)
 41|active|2(500)
 41|active|3(500)
 41|active|4(500)
 41|active|5(500)
-41|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+41|expired|0(500)
 41|expired|1(500)
 41|expired|2(500)
 41|expired|3(500)
@@ -649,13 +633,13 @@ init: starting sh
 42|expired|3(500)
 42|expired|4(500)
 42|expired|5(500)
-43|active|0(500)
+43|active|0(500),[1]init:2(10),[2]test_io:4(10)
 43|active|1(500)
 43|active|2(500)
 43|active|3(500)
 43|active|4(500)
 43|active|5(500)
-43|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+43|expired|0(500)
 43|expired|1(500)
 43|expired|2(500)
 43|expired|3(500)
@@ -673,25 +657,25 @@ init: starting sh
 44|expired|3(500)
 44|expired|4(500)
 44|expired|5(500)
-45|active|0(500)
+45|active|0(500),[1]init:2(10),[2]test_io:4(10)
 45|active|1(500)
 45|active|2(500)
 45|active|3(500)
 45|active|4(500)
 45|active|5(500)
-45|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+45|expired|0(500)
 45|expired|1(500)
 45|expired|2(500)
 45|expired|3(500)
 45|expired|4(500)
 45|expired|5(500)
-46|active|0(500)
+46|active|0(500),[1]init:2(10),[2]test_io:4(10)
 46|active|1(500)
 46|active|2(500)
 46|active|3(500)
 46|active|4(500)
 46|active|5(500)
-46|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+46|expired|0(500)
 46|expired|1(500)
 46|expired|2(500)
 46|expired|3(500)
@@ -709,13 +693,13 @@ init: starting sh
 47|expired|3(500)
 47|expired|4(500)
 47|expired|5(500)
-48|active|0(500)
+48|active|0(500),[1]init:2(10),[2]test_io:4(10)
 48|active|1(500)
 48|active|2(500)
 48|active|3(500)
 48|active|4(500)
 48|active|5(500)
-48|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+48|expired|0(500)
 48|expired|1(500)
 48|expired|2(500)
 48|expired|3(500)
@@ -733,25 +717,25 @@ init: starting sh
 49|expired|3(500)
 49|expired|4(500)
 49|expired|5(500)
-50|active|0(500)
+50|active|0(500),[1]init:2(10),[2]test_io:4(10)
 50|active|1(500)
 50|active|2(500)
 50|active|3(500)
 50|active|4(500)
 50|active|5(500)
-50|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+50|expired|0(500)
 50|expired|1(500)
 50|expired|2(500)
 50|expired|3(500)
 50|expired|4(500)
 50|expired|5(500)
-51|active|0(500)
+51|active|0(500),[1]init:2(10),[2]test_io:4(10)
 51|active|1(500)
 51|active|2(500)
 51|active|3(500)
 51|active|4(500)
 51|active|5(500)
-51|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+51|expired|0(500)
 51|expired|1(500)
 51|expired|2(500)
 51|expired|3(500)
@@ -769,25 +753,25 @@ init: starting sh
 52|expired|3(500)
 52|expired|4(500)
 52|expired|5(500)
-53|active|0(500)
+53|active|0(500),[1]init:2(10),[2]test_io:4(10)
 53|active|1(500)
 53|active|2(500)
 53|active|3(500)
 53|active|4(500)
 53|active|5(500)
-53|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+53|expired|0(500)
 53|expired|1(500)
 53|expired|2(500)
 53|expired|3(500)
 53|expired|4(500)
 53|expired|5(500)
-54|active|0(500)
+54|active|0(500),[1]init:2(10),[2]test_io:4(10)
 54|active|1(500)
 54|active|2(500)
 54|active|3(500)
 54|active|4(500)
 54|active|5(500)
-54|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+54|expired|0(500)
 54|expired|1(500)
 54|expired|2(500)
 54|expired|3(500)
@@ -841,13 +825,13 @@ init: starting sh
 58|expired|3(500)
 58|expired|4(500)
 58|expired|5(500)
-59|active|0(500)
+59|active|0(500),[1]init:2(10),[2]test_io:4(10)
 59|active|1(500)
 59|active|2(500)
 59|active|3(500)
 59|active|4(500)
 59|active|5(500)
-59|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+59|expired|0(500)
 59|expired|1(500)
 59|expired|2(500)
 59|expired|3(500)
@@ -865,13 +849,13 @@ init: starting sh
 60|expired|3(500)
 60|expired|4(500)
 60|expired|5(500)
-61|active|0(500)
+61|active|0(500),[1]init:2(10),[2]test_io:4(10)
 61|active|1(500)
 61|active|2(500)
 61|active|3(500)
 61|active|4(500)
 61|active|5(500)
-61|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+61|expired|0(500)
 61|expired|1(500)
 61|expired|2(500)
 61|expired|3(500)
@@ -889,25 +873,25 @@ init: starting sh
 62|expired|3(500)
 62|expired|4(500)
 62|expired|5(500)
-63|active|0(500)
+63|active|0(500),[1]init:2(10),[2]test_io:4(10)
 63|active|1(500)
 63|active|2(500)
 63|active|3(500)
 63|active|4(500)
 63|active|5(500)
-63|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+63|expired|0(500)
 63|expired|1(500)
 63|expired|2(500)
 63|expired|3(500)
 63|expired|4(500)
 63|expired|5(500)
-64|active|0(500)
+64|active|0(500),[1]init:2(10),[2]test_io:4(10)
 64|active|1(500)
 64|active|2(500)
 64|active|3(500)
 64|active|4(500)
 64|active|5(500)
-64|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+64|expired|0(500)
 64|expired|1(500)
 64|expired|2(500)
 64|expired|3(500)
@@ -937,13 +921,13 @@ init: starting sh
 66|expired|3(500)
 66|expired|4(500)
 66|expired|5(500)
-67|active|0(500)
+67|active|0(500),[1]init:2(10),[2]test_io:4(10)
 67|active|1(500)
 67|active|2(500)
 67|active|3(500)
 67|active|4(500)
 67|active|5(500)
-67|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+67|expired|0(500)
 67|expired|1(500)
 67|expired|2(500)
 67|expired|3(500)
@@ -997,25 +981,25 @@ init: starting sh
 71|expired|3(500)
 71|expired|4(500)
 71|expired|5(500)
-72|active|0(500)
+72|active|0(500),[1]init:2(10),[2]test_io:4(10)
 72|active|1(500)
 72|active|2(500)
 72|active|3(500)
 72|active|4(500)
 72|active|5(500)
-72|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+72|expired|0(500)
 72|expired|1(500)
 72|expired|2(500)
 72|expired|3(500)
 72|expired|4(500)
 72|expired|5(500)
-73|active|0(500)
+73|active|0(500),[1]init:2(10),[2]test_io:4(10)
 73|active|1(500)
 73|active|2(500)
 73|active|3(500)
 73|active|4(500)
 73|active|5(500)
-73|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+73|expired|0(500)
 73|expired|1(500)
 73|expired|2(500)
 73|expired|3(500)
@@ -1033,13 +1017,13 @@ init: starting sh
 74|expired|3(500)
 74|expired|4(500)
 74|expired|5(500)
-75|active|0(500)
+75|active|0(500),[1]init:2(10),[2]test_io:4(10)
 75|active|1(500)
 75|active|2(500)
 75|active|3(500)
 75|active|4(500)
 75|active|5(500)
-75|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+75|expired|0(500)
 75|expired|1(500)
 75|expired|2(500)
 75|expired|3(500)
@@ -1057,25 +1041,25 @@ init: starting sh
 76|expired|3(500)
 76|expired|4(500)
 76|expired|5(500)
-77|active|0(500)
+77|active|0(500),[1]init:2(10),[2]test_io:4(10)
 77|active|1(500)
 77|active|2(500)
 77|active|3(500)
 77|active|4(500)
 77|active|5(500)
-77|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+77|expired|0(500)
 77|expired|1(500)
 77|expired|2(500)
 77|expired|3(500)
 77|expired|4(500)
 77|expired|5(500)
-78|active|0(500)
+78|active|0(500),[1]init:2(10),[2]test_io:4(10)
 78|active|1(500)
 78|active|2(500)
 78|active|3(500)
 78|active|4(500)
 78|active|5(500)
-78|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+78|expired|0(500)
 78|expired|1(500)
 78|expired|2(500)
 78|expired|3(500)
@@ -1093,13 +1077,13 @@ init: starting sh
 79|expired|3(500)
 79|expired|4(500)
 79|expired|5(500)
-80|active|0(500)
+80|active|0(500),[1]init:2(10),[2]test_io:4(10)
 80|active|1(500)
 80|active|2(500)
 80|active|3(500)
 80|active|4(500)
 80|active|5(500)
-80|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+80|expired|0(500)
 80|expired|1(500)
 80|expired|2(500)
 80|expired|3(500)
@@ -1153,13 +1137,13 @@ init: starting sh
 84|expired|3(500)
 84|expired|4(500)
 84|expired|5(500)
-85|active|0(500)
+85|active|0(500),[1]init:2(10),[2]test_io:4(10)
 85|active|1(500)
 85|active|2(500)
 85|active|3(500)
 85|active|4(500)
 85|active|5(500)
-85|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+85|expired|0(500)
 85|expired|1(500)
 85|expired|2(500)
 85|expired|3(500)
@@ -1189,13 +1173,13 @@ init: starting sh
 87|expired|3(500)
 87|expired|4(500)
 87|expired|5(500)
-88|active|0(500)
+88|active|0(500),[1]init:2(10),[2]test_io:4(10)
 88|active|1(500)
 88|active|2(500)
 88|active|3(500)
 88|active|4(500)
 88|active|5(500)
-88|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+88|expired|0(500)
 88|expired|1(500)
 88|expired|2(500)
 88|expired|3(500)
@@ -1225,25 +1209,25 @@ init: starting sh
 90|expired|3(500)
 90|expired|4(500)
 90|expired|5(500)
-91|active|0(500)
+91|active|0(500),[1]init:2(10),[2]test_io:4(10)
 91|active|1(500)
 91|active|2(500)
 91|active|3(500)
 91|active|4(500)
 91|active|5(500)
-91|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+91|expired|0(500)
 91|expired|1(500)
 91|expired|2(500)
 91|expired|3(500)
 91|expired|4(500)
 91|expired|5(500)
-92|active|0(500)
+92|active|0(500),[1]init:2(10),[2]test_io:4(10)
 92|active|1(500)
 92|active|2(500)
 92|active|3(500)
 92|active|4(500)
 92|active|5(500)
-92|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+92|expired|0(500)
 92|expired|1(500)
 92|expired|2(500)
 92|expired|3(500)
@@ -1261,13 +1245,13 @@ init: starting sh
 93|expired|3(500)
 93|expired|4(500)
 93|expired|5(500)
-94|active|0(500)
+94|active|0(500),[1]init:2(10),[2]test_io:4(10)
 94|active|1(500)
 94|active|2(500)
 94|active|3(500)
 94|active|4(500)
 94|active|5(500)
-94|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+94|expired|0(500)
 94|expired|1(500)
 94|expired|2(500)
 94|expired|3(500)
@@ -1297,25 +1281,25 @@ init: starting sh
 96|expired|3(500)
 96|expired|4(500)
 96|expired|5(500)
-97|active|0(500)
+97|active|0(500),[1]init:2(10),[2]test_io:4(10)
 97|active|1(500)
 97|active|2(500)
 97|active|3(500)
 97|active|4(500)
 97|active|5(500)
-97|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+97|expired|0(500)
 97|expired|1(500)
 97|expired|2(500)
 97|expired|3(500)
 97|expired|4(500)
 97|expired|5(500)
-98|active|0(500)
+98|active|0(500),[1]init:2(10),[2]test_io:4(10)
 98|active|1(500)
 98|active|2(500)
 98|active|3(500)
 98|active|4(500)
 98|active|5(500)
-98|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+98|expired|0(500)
 98|expired|1(500)
 98|expired|2(500)
 98|expired|3(500)
@@ -1333,13 +1317,13 @@ init: starting sh
 99|expired|3(500)
 99|expired|4(500)
 99|expired|5(500)
-100|active|0(500)
+100|active|0(500),[1]init:2(10),[2]test_io:4(10)
 100|active|1(500)
 100|active|2(500)
 100|active|3(500)
 100|active|4(500)
 100|active|5(500)
-100|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+100|expired|0(500)
 100|expired|1(500)
 100|expired|2(500)
 100|expired|3(500)
@@ -1357,13 +1341,13 @@ init: starting sh
 101|expired|3(500)
 101|expired|4(500)
 101|expired|5(500)
-102|active|0(500)
+102|active|0(500),[1]init:2(10),[2]test_io:4(10)
 102|active|1(500)
 102|active|2(500)
 102|active|3(500)
 102|active|4(500)
 102|active|5(500)
-102|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+102|expired|0(500)
 102|expired|1(500)
 102|expired|2(500)
 102|expired|3(500)
@@ -1393,25 +1377,25 @@ init: starting sh
 104|expired|3(500)
 104|expired|4(500)
 104|expired|5(500)
-105|active|0(500)
+105|active|0(500),[1]init:2(10),[2]test_io:4(10)
 105|active|1(500)
 105|active|2(500)
 105|active|3(500)
 105|active|4(500)
 105|active|5(500)
-105|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+105|expired|0(500)
 105|expired|1(500)
 105|expired|2(500)
 105|expired|3(500)
 105|expired|4(500)
 105|expired|5(500)
-106|active|0(500)
+106|active|0(500),[1]init:2(10),[2]test_io:4(10)
 106|active|1(500)
 106|active|2(500)
 106|active|3(500)
 106|active|4(500)
 106|active|5(500)
-106|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+106|expired|0(500)
 106|expired|1(500)
 106|expired|2(500)
 106|expired|3(500)
@@ -1429,13 +1413,13 @@ init: starting sh
 107|expired|3(500)
 107|expired|4(500)
 107|expired|5(500)
-108|active|0(500)
+108|active|0(500),[1]init:2(10),[2]test_io:4(10)
 108|active|1(500)
 108|active|2(500)
 108|active|3(500)
 108|active|4(500)
 108|active|5(500)
-108|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+108|expired|0(500)
 108|expired|1(500)
 108|expired|2(500)
 108|expired|3(500)
@@ -1477,37 +1461,37 @@ init: starting sh
 111|expired|3(500)
 111|expired|4(500)
 111|expired|5(500)
-112|active|0(500)
+112|active|0(500),[1]init:2(10),[2]test_io:4(10)
 112|active|1(500)
 112|active|2(500)
 112|active|3(500)
 112|active|4(500)
 112|active|5(500)
-112|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+112|expired|0(500)
 112|expired|1(500)
 112|expired|2(500)
 112|expired|3(500)
 112|expired|4(500)
 112|expired|5(500)
-113|active|0(500)
+113|active|0(500),[1]init:2(10),[2]test_io:4(10)
 113|active|1(500)
 113|active|2(500)
 113|active|3(500)
 113|active|4(500)
 113|active|5(500)
-113|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+113|expired|0(500)
 113|expired|1(500)
 113|expired|2(500)
 113|expired|3(500)
 113|expired|4(500)
 113|expired|5(500)
-114|active|0(500)
+114|active|0(500),[1]init:2(10),[2]test_io:4(10)
 114|active|1(500)
 114|active|2(500)
 114|active|3(500)
 114|active|4(500)
 114|active|5(500)
-114|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+114|expired|0(500)
 114|expired|1(500)
 114|expired|2(500)
 114|expired|3(500)
@@ -1525,13 +1509,13 @@ init: starting sh
 115|expired|3(500)
 115|expired|4(500)
 115|expired|5(500)
-116|active|0(500)
+116|active|0(500),[1]init:2(10),[2]test_io:4(10)
 116|active|1(500)
 116|active|2(500)
 116|active|3(500)
 116|active|4(500)
 116|active|5(500)
-116|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+116|expired|0(500)
 116|expired|1(500)
 116|expired|2(500)
 116|expired|3(500)
@@ -1549,13 +1533,13 @@ init: starting sh
 117|expired|3(500)
 117|expired|4(500)
 117|expired|5(500)
-118|active|0(500)
+118|active|0(500),[1]init:2(10),[2]test_io:4(10)
 118|active|1(500)
 118|active|2(500)
 118|active|3(500)
 118|active|4(500)
 118|active|5(500)
-118|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+118|expired|0(500)
 118|expired|1(500)
 118|expired|2(500)
 118|expired|3(500)
@@ -1573,13 +1557,13 @@ init: starting sh
 119|expired|3(500)
 119|expired|4(500)
 119|expired|5(500)
-120|active|0(500)
+120|active|0(500),[1]init:2(10),[2]test_io:4(10)
 120|active|1(500)
 120|active|2(500)
 120|active|3(500)
 120|active|4(500)
 120|active|5(500)
-120|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+120|expired|0(500)
 120|expired|1(500)
 120|expired|2(500)
 120|expired|3(500)
@@ -1633,61 +1617,61 @@ init: starting sh
 124|expired|3(500)
 124|expired|4(500)
 124|expired|5(500)
-125|active|0(500)
+125|active|0(500),[1]init:2(10),[2]test_io:4(10)
 125|active|1(500)
 125|active|2(500)
 125|active|3(500)
 125|active|4(500)
 125|active|5(500)
-125|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+125|expired|0(500)
 125|expired|1(500)
 125|expired|2(500)
 125|expired|3(500)
 125|expired|4(500)
 125|expired|5(500)
-126|active|0(500)
+126|active|0(500),[1]init:2(10),[2]test_io:4(10)
 126|active|1(500)
 126|active|2(500)
 126|active|3(500)
 126|active|4(500)
 126|active|5(500)
-126|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+126|expired|0(500)
 126|expired|1(500)
 126|expired|2(500)
 126|expired|3(500)
 126|expired|4(500)
 126|expired|5(500)
-127|active|0(500)
+127|active|0(500),[1]init:2(10),[2]test_io:4(10)
 127|active|1(500)
 127|active|2(500)
 127|active|3(500)
 127|active|4(500)
 127|active|5(500)
-127|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+127|expired|0(500)
 127|expired|1(500)
 127|expired|2(500)
 127|expired|3(500)
 127|expired|4(500)
 127|expired|5(500)
-128|active|0(500)
+128|active|0(500),[1]init:2(10),[2]test_io:4(10)
 128|active|1(500)
 128|active|2(500)
 128|active|3(500)
 128|active|4(500)
 128|active|5(500)
-128|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+128|expired|0(500)
 128|expired|1(500)
 128|expired|2(500)
 128|expired|3(500)
 128|expired|4(500)
 128|expired|5(500)
-129|active|0(500)
+129|active|0(500),[1]init:2(10),[2]test_io:4(10)
 129|active|1(500)
 129|active|2(500)
 129|active|3(500)
 129|active|4(500)
 129|active|5(500)
-129|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+129|expired|0(500)
 129|expired|1(500)
 129|expired|2(500)
 129|expired|3(500)
@@ -1705,25 +1689,25 @@ init: starting sh
 130|expired|3(500)
 130|expired|4(500)
 130|expired|5(500)
-131|active|0(500)
+131|active|0(500),[1]init:2(10),[2]test_io:4(10)
 131|active|1(500)
 131|active|2(500)
 131|active|3(500)
 131|active|4(500)
 131|active|5(500)
-131|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+131|expired|0(500)
 131|expired|1(500)
 131|expired|2(500)
 131|expired|3(500)
 131|expired|4(500)
 131|expired|5(500)
-132|active|0(500)
+132|active|0(500),[1]init:2(10),[2]test_io:4(10)
 132|active|1(500)
 132|active|2(500)
 132|active|3(500)
 132|active|4(500)
 132|active|5(500)
-132|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+132|expired|0(500)
 132|expired|1(500)
 132|expired|2(500)
 132|expired|3(500)
@@ -1753,13 +1737,13 @@ init: starting sh
 134|expired|3(500)
 134|expired|4(500)
 134|expired|5(500)
-135|active|0(500)
+135|active|0(500),[1]init:2(10),[2]test_io:4(10)
 135|active|1(500)
 135|active|2(500)
 135|active|3(500)
 135|active|4(500)
 135|active|5(500)
-135|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+135|expired|0(500)
 135|expired|1(500)
 135|expired|2(500)
 135|expired|3(500)
@@ -1777,13 +1761,13 @@ init: starting sh
 136|expired|3(500)
 136|expired|4(500)
 136|expired|5(500)
-137|active|0(500)
+137|active|0(500),[1]init:2(10),[2]test_io:4(10)
 137|active|1(500)
 137|active|2(500)
 137|active|3(500)
 137|active|4(500)
 137|active|5(500)
-137|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+137|expired|0(500)
 137|expired|1(500)
 137|expired|2(500)
 137|expired|3(500)
@@ -1801,13 +1785,13 @@ init: starting sh
 138|expired|3(500)
 138|expired|4(500)
 138|expired|5(500)
-139|active|0(500)
+139|active|0(500),[1]init:2(10),[2]test_io:4(10)
 139|active|1(500)
 139|active|2(500)
 139|active|3(500)
 139|active|4(500)
 139|active|5(500)
-139|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+139|expired|0(500)
 139|expired|1(500)
 139|expired|2(500)
 139|expired|3(500)
@@ -1837,25 +1821,25 @@ init: starting sh
 141|expired|3(500)
 141|expired|4(500)
 141|expired|5(500)
-142|active|0(500)
+142|active|0(500),[1]init:2(10),[2]test_io:4(10)
 142|active|1(500)
 142|active|2(500)
 142|active|3(500)
 142|active|4(500)
 142|active|5(500)
-142|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+142|expired|0(500)
 142|expired|1(500)
 142|expired|2(500)
 142|expired|3(500)
 142|expired|4(500)
 142|expired|5(500)
-143|active|0(500)
+143|active|0(500),[1]init:2(10),[2]test_io:4(10)
 143|active|1(500)
 143|active|2(500)
 143|active|3(500)
 143|active|4(500)
 143|active|5(500)
-143|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+143|expired|0(500)
 143|expired|1(500)
 143|expired|2(500)
 143|expired|3(500)
@@ -1909,61 +1893,61 @@ init: starting sh
 147|expired|3(500)
 147|expired|4(500)
 147|expired|5(500)
-148|active|0(500)
+148|active|0(500),[1]init:2(10),[2]test_io:4(10)
 148|active|1(500)
 148|active|2(500)
 148|active|3(500)
 148|active|4(500)
 148|active|5(500)
-148|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+148|expired|0(500)
 148|expired|1(500)
 148|expired|2(500)
 148|expired|3(500)
 148|expired|4(500)
 148|expired|5(500)
-149|active|0(500)
+149|active|0(500),[1]init:2(10),[2]test_io:4(10)
 149|active|1(500)
 149|active|2(500)
 149|active|3(500)
 149|active|4(500)
 149|active|5(500)
-149|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+149|expired|0(500)
 149|expired|1(500)
 149|expired|2(500)
 149|expired|3(500)
 149|expired|4(500)
 149|expired|5(500)
-150|active|0(500)
+150|active|0(500),[1]init:2(10),[2]test_io:4(10)
 150|active|1(500)
 150|active|2(500)
 150|active|3(500)
 150|active|4(500)
 150|active|5(500)
-150|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+150|expired|0(500)
 150|expired|1(500)
 150|expired|2(500)
 150|expired|3(500)
 150|expired|4(500)
 150|expired|5(500)
-151|active|0(500)
+151|active|0(500),[1]init:2(10),[2]test_io:4(10)
 151|active|1(500)
 151|active|2(500)
 151|active|3(500)
 151|active|4(500)
 151|active|5(500)
-151|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+151|expired|0(500)
 151|expired|1(500)
 151|expired|2(500)
 151|expired|3(500)
 151|expired|4(500)
 151|expired|5(500)
-152|active|0(500)
+152|active|0(500),[1]init:2(10),[2]test_io:4(10)
 152|active|1(500)
 152|active|2(500)
 152|active|3(500)
 152|active|4(500)
 152|active|5(500)
-152|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+152|expired|0(500)
 152|expired|1(500)
 152|expired|2(500)
 152|expired|3(500)
@@ -1981,37 +1965,37 @@ init: starting sh
 153|expired|3(500)
 153|expired|4(500)
 153|expired|5(500)
-154|active|0(500)
+154|active|0(500),[1]init:2(10),[2]test_io:4(10)
 154|active|1(500)
 154|active|2(500)
 154|active|3(500)
 154|active|4(500)
 154|active|5(500)
-154|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+154|expired|0(500)
 154|expired|1(500)
 154|expired|2(500)
 154|expired|3(500)
 154|expired|4(500)
 154|expired|5(500)
-155|active|0(500)
+155|active|0(500),[1]init:2(10),[2]test_io:4(10)
 155|active|1(500)
 155|active|2(500)
 155|active|3(500)
 155|active|4(500)
 155|active|5(500)
-155|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+155|expired|0(500)
 155|expired|1(500)
 155|expired|2(500)
 155|expired|3(500)
 155|expired|4(500)
 155|expired|5(500)
-156|active|0(500)
+156|active|0(500),[1]init:2(10),[2]test_io:4(10)
 156|active|1(500)
 156|active|2(500)
 156|active|3(500)
 156|active|4(500)
 156|active|5(500)
-156|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+156|expired|0(500)
 156|expired|1(500)
 156|expired|2(500)
 156|expired|3(500)
@@ -2065,13 +2049,13 @@ init: starting sh
 160|expired|3(500)
 160|expired|4(500)
 160|expired|5(500)
-161|active|0(500)
+161|active|0(500),[1]init:2(10),[2]test_io:4(10)
 161|active|1(500)
 161|active|2(500)
 161|active|3(500)
 161|active|4(500)
 161|active|5(500)
-161|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+161|expired|0(500)
 161|expired|1(500)
 161|expired|2(500)
 161|expired|3(500)
@@ -2101,13 +2085,13 @@ init: starting sh
 163|expired|3(500)
 163|expired|4(500)
 163|expired|5(500)
-164|active|0(500)
+164|active|0(500),[1]init:2(10),[2]test_io:4(10)
 164|active|1(500)
 164|active|2(500)
 164|active|3(500)
 164|active|4(500)
 164|active|5(500)
-164|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+164|expired|0(500)
 164|expired|1(500)
 164|expired|2(500)
 164|expired|3(500)
@@ -2197,13 +2181,13 @@ init: starting sh
 171|expired|3(500)
 171|expired|4(500)
 171|expired|5(500)
-172|active|0(500)
+172|active|0(500),[1]init:2(10),[2]test_io:4(10)
 172|active|1(500)
 172|active|2(500)
 172|active|3(500)
 172|active|4(500)
 172|active|5(500)
-172|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+172|expired|0(500)
 172|expired|1(500)
 172|expired|2(500)
 172|expired|3(500)
@@ -2221,13 +2205,13 @@ init: starting sh
 173|expired|3(500)
 173|expired|4(500)
 173|expired|5(500)
-174|active|0(500)
+174|active|0(500),[1]init:2(10),[2]test_io:4(10)
 174|active|1(500)
 174|active|2(500)
 174|active|3(500)
 174|active|4(500)
 174|active|5(500)
-174|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+174|expired|0(500)
 174|expired|1(500)
 174|expired|2(500)
 174|expired|3(500)
@@ -2245,13 +2229,13 @@ init: starting sh
 175|expired|3(500)
 175|expired|4(500)
 175|expired|5(500)
-176|active|0(500)
+176|active|0(500),[1]init:2(10),[2]test_io:4(10)
 176|active|1(500)
 176|active|2(500)
 176|active|3(500)
 176|active|4(500)
 176|active|5(500)
-176|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+176|expired|0(500)
 176|expired|1(500)
 176|expired|2(500)
 176|expired|3(500)
@@ -2293,27 +2277,39 @@ init: starting sh
 179|expired|3(500)
 179|expired|4(500)
 179|expired|5(500)
-180|active|0(500)
+180|active|0(500),[1]init:2(10),[2]test_io:4(10)
 180|active|1(500)
 180|active|2(500)
 180|active|3(500)
 180|active|4(500)
 180|active|5(500)
-180|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+180|expired|0(500)
 180|expired|1(500)
 180|expired|2(500)
 180|expired|3(500)
 180|expired|4(500)
 180|expired|5(500)
-181|active|0(500)
+181|active|0(500),[1]init:2(10),[2]test_io:4(10)
 181|active|1(500)
 181|active|2(500)
 181|active|3(500)
 181|active|4(500)
 181|active|5(500)
-181|expired|0(500),[1]init:2(10),[2]test_io:4(10)
+181|expired|0(500)
 181|expired|1(500)
 181|expired|2(500)
 181|expired|3(500)
 181|expired|4(500)
 181|expired|5(500)
+182|active|0(500),[1]init:2(10),[2]test_io:4(10)
+182|active|1(500)
+182|active|2(500)
+182|active|3(500)
+182|active|4(500)
+182|active|5(500)
+182|expired|0(500)
+182|expired|1(500)
+182|expired|2(500)
+182|expired|3(500)
+182|expired|4(500)
+182|expired|5(500)
