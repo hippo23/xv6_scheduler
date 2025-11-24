@@ -452,7 +452,7 @@ void scheduler_mqss(){
                 str_act_set = "expired";
                 q2=queues[I_QUEUE(!act_set, lvl)];
               }
-              printf("%d|%s|%d(%d)", ticks, str_act_set, lvl, queues[I_QUEUE(ac, lvl)].quantum);
+              printf("%d|%s|%d(%d)", ticks, str_act_set, lvl, q2.quantum);
               for (struct queue_node *pi = q2.head; pi != 0; pi = pi->next)
               {
                 p2=pi->proc;
