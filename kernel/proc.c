@@ -422,6 +422,19 @@ void scheduler_mqss(){
 
       if ((p = dequeue(q)) != 0)
       {
+        
+
+        c->proc = p;
+        p->state = RUNNING;
+        p->rlevel = q->set_idx;
+        p->slevel = q->abs_idx;
+
+        if (p->pid != last_run){
+          p->quantum--;
+          q->quantum--;
+        }
+        release(&q->lock);
+
         acquire(&schedlog_lk);
         if (schedlog_ctr > 0) {
           struct proc *p2;
@@ -453,17 +466,6 @@ void scheduler_mqss(){
           }
         }
         release(&schedlog_lk);
-
-        c->proc = p;
-        p->state = RUNNING;
-        p->rlevel = q->set_idx;
-        p->slevel = q->abs_idx;
-
-        if (p->pid != last_run){
-          p->quantum--;
-          q->quantum--;
-        }
-        release(&q->lock);
 
         // printf("switching into %s [%d]\n", p->name, p->pid);
         swtch(&c->context, &p->context);
