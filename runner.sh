@@ -2,10 +2,13 @@
 
 N=${N:-20}
 
-POLICIES=("RR" "MQSS" "MLFQ")
-PROGRAMS=("test_cpu" "test_io" "test_fork_cpu" "test_fork_io" "test_bg")
+#POLICIES=("RR" "MQSS")
+#PROGRAMS=("test_cpu" "test_io" "test_fork_cpu" "test_fork_io" "test_bg")
 
 LOGDIR="runner_logs"
+
+POLICIES=("RR" "MQSS")
+PROGRAMS=("test_bg")
 
 mkdir -p $LOGDIR
 
@@ -14,23 +17,19 @@ for policy in "${POLICIES[@]}"; do
 
     # rebuild xv6 with the selected policy
     make clean > /dev/null      # this is where you throw away output apparently
-    make SCHEDULING_POLICY=$policy > /dev/null
-
-    # throwaway run
-    echo "Priming with throwaway run..."
-    CPUS=1 make qemu <<< "exit" > /dev/null
 
     for prog in "${PROGRAMS[@]}"; do
         echo "Running program: $prog under $policy"
 
         for ((k=1; k<=N; k++)); do
+            echo "Running make clean"
+            make clean > /dev/null
+
             logfile="$LOGDIR/${policy}-${prog}-${k}.txt"
             echo "Generating $logfile"
 
-            # Run xv6, run the program, and capture all xv6 output
-            CPUS=1 make qemu <<EOF > "$logfile"
-$prog
-EOF
+            CPUS=1 make SCHEDULING_POLICY=$policy qemu > "$logfile"
+
 
         done
     done
