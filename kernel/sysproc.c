@@ -112,5 +112,6 @@ sys_schedlog(void)
 {
   int schedlog_ticks;
   argint(0, &schedlog_ticks);
+  schedlog_ctr = schedlog_ticks;
   return 0;
 }

@@ -391,35 +391,40 @@ void scheduler_mqss(){
 
       if ((p = dequeue(q)) != 0)
       {
-        // struct proc *p2;
-        // struct queue q2;
-        // printf("------------ current state of queue --------------\n");
-        // for (int ac = 0; ac < 2; ac++)
-        // {
-        //   for (int lvl = 0; lvl < LEVELS; lvl++)
-        //   {
-        //     q2=queues[I_QUEUE(ac, lvl)];
-        //     char *str_act_set = "active";
-        //     if (ac)
-        //     {
-        //       str_act_set = "expired";
-        //     }
-        //     printf("%d|%s|%d(%d)", ticks, str_act_set, lvl, queues[I_QUEUE(ac, lvl)].quantum);
-        //     for (struct queue_node *pi = q2.head; pi != 0; pi = pi->next)
-        //     {
-        //       p2=pi->proc;
-        //       if (p2->pid == 0 && pi > 0) {
-        //         break;
-        //       }
-        //       printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->quantum);
-        //     }
+        
+        if (schedlog_ctr > 0) {
+          acquire(&schedlog_lk);
 
-        //     if (q2.tail)
-        //       printf("| TAIL: %d ", q2.tail->proc->pid);
-        //     printf("\n");
+          struct proc *p2;
+          struct queue q2;
+          for (int ac = 0; ac < 2; ac++)
+          {
+            for (int lvl = 0; lvl < LEVELS; lvl++)
+            {
+              q2=queues[I_QUEUE(ac, lvl)];
+              char *str_act_set = "active";
+              if (ac)
+              {
+                str_act_set = "expired";
+              }
+              printf("%d|%s|%d(%d)", ticks, str_act_set, lvl, queues[I_QUEUE(ac, lvl)].quantum);
+              for (struct queue_node *pi = q2.head; pi != 0; pi = pi->next)
+              {
+                p2=pi->proc;
+                if (p2->pid == 0 && pi > 0) {
+                  break;
+                }
+                printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->quantum);
+              }
 
-        //   }
-        // }
+              printf("\n");
+
+            }
+          }
+          
+          schedlog_ctr--;
+          release(&schedlog_lk);
+        }
 
         c->proc = p;
         p->state = RUNNING;
@@ -972,7 +977,7 @@ scheduler(void)
 {
   if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0)
   {
-    printf("Using Policy: %s\n", SCHEDULING_POLICY);
+    // printf("Using Policy: %s\n", SCHEDULING_POLICY);
     scheduler_mqss();
   }
   struct proc *p;
@@ -989,6 +994,19 @@ scheduler(void)
       if(p->state == RUNNABLE) {
         p->state = RUNNING;
         c->proc = p;
+
+        if (schedlog_ctr > 0) {
+          acquire(&schedlog_lk);
+          printf("%d|active|0(0)", ticks);
+          for (struct proc *p2 = &proc[NPROC]; p2 < &proc[NPROC]; p2++)
+          {
+            printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->quantum);
+          }
+          printf("\n");
+          schedlog_ctr--;
+          release(&schedlog_lk);
+        }
+
         swtch(&c->context, &p->context);
 
         c->proc = 0;
