@@ -491,7 +491,6 @@ scheduler(void)
       
       struct proc *p=0;
 
-      // dequeue because if it returns to the scheduler it will be dequeued anyway
       struct proc* current = run_q_head; //  used to step thru queue
       while (current) {
         if (current->state == RUNNABLE) {
@@ -503,8 +502,16 @@ scheduler(void)
 
       if(!p)
       {
-        // check if expired set has items and swap sets them to active set if they exist
-        if (exp_q_len > 0) {
+        struct proc* current2 = exp_q_head; //  used to step thru queue
+        while (current2) {
+          if (current2->state == RUNNABLE) {
+            goto exp_not_empty;
+          }
+          current = current->run_q_next;
+        }
+        goto exp_empty;
+
+        exp_not_empty:
           struct proc *temp_head = exp_q_head;
           struct proc *temp_tail = exp_q_tail;
 
@@ -544,16 +551,10 @@ scheduler(void)
             mqss_enqueue(p2);
             prev=p2;
           }
-        }
-        
 
-        // continue if active set now has runnable items
-        if (run_q_len) {
-          continue;
-        }
-
-        asm volatile("wfi");
-        continue;// nothing runnable rn, i just took this from rr
+        exp_empty:
+          asm volatile("wfi");
+          continue;// nothing runnable rn, i just took this from rr
       }
 
       acquire(&p->lock);
