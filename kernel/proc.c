@@ -578,12 +578,13 @@ scheduler(void)
 
       // replenish and requeue if exhausted
       if(p->state == RUNNABLE || p->state == SLEEPING){
-        // this only works for phase 1!!!
+        // this only works for phase 1&2!!!
         // for other phases, if proc quantum <= 0, enqueue in diff level
         // i.e. we only re-enqueue if there is quantum left
         if(p->mqss_quantum_left <= 0){ 
           p->mqss_quantum_left = MQSS_PROC_QUANTUM;
         }
+        // should i handle sending to expired set here?
         mqss_enqueue(p); // p should be the same dequeued process so put it back
       }
       release(&p->lock);
