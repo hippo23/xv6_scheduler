@@ -452,12 +452,13 @@ mqss_scheduler(void) {
   for(;;){
     intr_on();
     intr_off();   // idk i just copied rr for this one
-    
+    struct proc* current;
+    struct proc* prev;
     struct proc *p=0;
 
     acquire(&mqss_lock);
     // go thru queue to find a runnable process
-    struct proc* current = run_q_head; //  used to step thru queue
+    current = run_q_head; //  used to step thru queue
     while (current) {
       if (current->state == RUNNABLE) {
         p = current;
@@ -466,6 +467,30 @@ mqss_scheduler(void) {
       current = current->run_q_next;
     }
     release(&mqss_lock);
+
+    acquire(&mqss_lock);
+    if (!p && exp_q_head) {
+      // swap sets using linked list pointers
+      struct proc *temp_head = exp_q_head;
+      struct proc *temp_tail = exp_q_tail;
+      exp_q_head = run_q_head;
+      exp_q_tail = run_q_tail;
+      run_q_head = temp_head;
+      run_q_tail = temp_tail;
+
+      struct proc *p2;
+      while (exp_q_head) {
+        // dequeue from old active
+        p2 = mqss_exp_dequeue(exp_q_head, exp_q_head); // dequeue from front (head)
+
+        // enqueue into new active
+        release(&mqss_lock);
+        mqss_enqueue(p2);
+        acquire(&mqss_lock);
+      }
+    }
+    release(&mqss_lock);
+
 
     if(!p)
     {
@@ -489,6 +514,15 @@ mqss_scheduler(void) {
         printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->mqss_quantum_left);
         p2=p2->run_q_next;
       }
+      printf("\n");
+
+      printf("%d|expired|0(0)", ticks);
+      p2=exp_q_head;
+      while (p2)
+      {
+        printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->mqss_quantum_left);
+        p2=p2->run_q_next;
+      }
 
       printf("\n");
       schedlog_ticks--;
@@ -506,7 +540,7 @@ mqss_scheduler(void) {
     // dequeue since control is back to scheduler (according to docs)
     acquire(&mqss_lock);
     current = run_q_head; //  used to step thru queue
-    struct proc* prev = run_q_head;//  used to step thru queue
+    prev = run_q_head;//  used to step thru queue
     while (current) {
       if (current->pid == p->pid) {
         p = mqss_dequeue(prev, current);
