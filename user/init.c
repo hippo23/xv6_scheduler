@@ -31,7 +31,7 @@ main(void)
       exit(1);
     }
     if(pid == 0){
-      exec("test_fork_cpu", argv);
+      exec("test_fork_io", argv);
       printf("init: exec sh failed\n");
       exit(1);
     }
