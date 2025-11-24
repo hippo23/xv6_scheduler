@@ -998,7 +998,7 @@ scheduler(void)
         if (schedlog_ctr > 0) {
           acquire(&schedlog_lk);
           printf("%d|active|0(0)", ticks);
-          for (struct proc *p2 = &proc[NPROC]; p2 < &proc[NPROC]; p2++)
+          for (struct proc *p2 = proc; p2 < &proc[NPROC]; p2++)
           {
             if (p2->state == UNUSED)
               continue;
