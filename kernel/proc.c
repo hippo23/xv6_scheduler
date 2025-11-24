@@ -416,7 +416,7 @@ void scheduler_mqss(){
     release(&act_set_lock);
 
     int found = 0;
-    for (q = &queues[I_QUEUE(act_set, 0)]; q < end; q++)
+    for (; q < end; q++)
     {
       acquire(&q->lock);
 
@@ -489,42 +489,6 @@ void scheduler_mqss(){
     release(&act_set_lock);
 
   }
-}
-
-void
-mqss_wakeup(void *chan)
-{
-  struct proc *p;
-
-  for(p = proc; p < &proc[NPROC]; p++) {
-    if(p != myproc()){
-      acquire(&p->lock);
-      if(p->state == SLEEPING && p->chan == chan) {
-        p->state = RUNNABLE;
-      }
-      release(&p->lock);
-    }
-  }
-}
-
-int
-mqss_kill(int pid)
-{
-  struct proc *p;
-
-  for(p = proc; p < &proc[NPROC]; p++){
-    acquire(&p->lock);
-    if(p->pid == pid){
-      p->killed = 1;
-      if(p->state == SLEEPING){
-        p->state = RUNNABLE;
-      }
-      release(&p->lock);
-      return 0;
-    }
-    release(&p->lock);
-  }
-  return -1;
 }
 
 void
@@ -606,79 +570,6 @@ mqss_fork(void)
 
   // printf("finished forking\n");
   return pid;
-}
-
-static void
-mqss_freeproc(struct proc *p, struct queue *q)
-{
-  if(p->trapframe)
-    kfree((void*)p->trapframe);
-  p->trapframe = 0;
-  if(p->pagetable)
-    proc_freepagetable(p->pagetable, p->sz);
-  p->pagetable = 0;
-  p->sz = 0;
-  p->pid = 0;
-  p->parent = 0;
-  p->name[0] = 0;
-  p->chan = 0;
-  p->killed = 0;
-  p->xstate = 0;
-  p->state = UNUSED;
-  remove_queue(q, p);
-}
-
-
-int
-mqss_wait(uint64 addr)
-{
-
-  struct queue *q, *end;
-  struct queue_node *qn;
-  int havekids, pid;
-  end = &queues[LEVELS*2];
-  struct proc *p = myproc();
-
-  acquire(&wait_lock);
-
-  for (;;) {
-    havekids = 0;
-    for (q = &queues[0]; q < end; q++){
-      acquire(&q->lock);
-      for (qn = q->head; qn != 0; qn = qn->next){
-        struct proc *pp = qn->proc;
-        if(pp->parent == p){
-          acquire(&pp->lock);
-
-          havekids = 1;
-          if(pp->state == ZOMBIE){
-            pid = pp->pid;
-            if(addr != 0 && copyout(p->pagetable, addr, (char *)&pp->xstate,
-                                    sizeof(pp->xstate)) < 0) {
-              release(&pp->lock);
-              release(&q->lock);
-              release(&wait_lock);
-              return -1;
-            }
-            mqss_freeproc(pp, q);
-            release(&pp->lock);
-            release(&q->lock);
-            release(&wait_lock);
-            return pid;
-          }
-          release(&pp->lock);
-        }
-      }
-      release(&q->lock);
-    }
-
-    if(!havekids || killed(p)){
-      release(&wait_lock);
-      return -1;
-    }
-    
-    sleep(p, &wait_lock);  //DOC: wait-sleep
-  }
 }
 
 int
@@ -977,7 +868,7 @@ reparent(struct proc *p)
 }
 
 void
-exit(int status)
+mqss_exit(int status)
 {
   struct proc *p = myproc();
   printf("%s [%d] is exiting\n", p->name, p->pid);
@@ -1021,6 +912,57 @@ exit(int status)
 
   sched();
   panic("zombie exit");
+}
+
+void
+vanilla_exit(int status)
+{
+  struct proc *p = myproc();
+  printf("%s [%d] is exiting\n", p->name, p->pid);
+
+  if(p == initproc)
+    panic("init exiting");
+
+  // Close all open files.
+  for(int fd = 0; fd < NOFILE; fd++){
+    if(p->ofile[fd]){
+      struct file *f = p->ofile[fd];
+      fileclose(f);
+      p->ofile[fd] = 0;
+    }
+  }
+
+  begin_op();
+  iput(p->cwd);
+  end_op();
+  p->cwd = 0;
+
+  acquire(&wait_lock);
+
+  reparent(p);
+
+  wakeup(p->parent);
+  
+  acquire(&p->lock);
+
+
+  p->xstate = status;
+  p->state = ZOMBIE;
+
+  release(&wait_lock);
+
+  sched();
+  panic("zombie exit");
+}
+
+void
+exit(int status)
+{
+  if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0){
+    mqss_exit(status);
+  } else {
+    vanilla_exit(status);
+  }
 }
 
 int vanilla_wait(uint64 addr)
@@ -1291,7 +1233,7 @@ void
 wakeup(void *chan)
 {
   if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0){
-    mqss_wakeup(chan);
+    vanilla_wakeup(chan);
   } else {
     vanilla_wakeup(chan);
   }
@@ -1322,7 +1264,7 @@ int
 kill(int pid)
 {
   if (strncmp(SCHEDULING_POLICY, "MQSS", 4) == 0){
-    return mqss_kill(pid);
+    return vanilla_kill(pid);
   } else {
     return vanilla_kill(pid);
   }
