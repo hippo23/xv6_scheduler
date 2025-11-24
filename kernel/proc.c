@@ -437,21 +437,22 @@ void scheduler_mqss(){
         release(&q->lock);
 
         acquire(&schedlog_lk);
+        acquire(&act_set_lock);
         if (schedlog_ctr > 0) {
           struct proc *p2;
           struct queue q2;
-          schedlog_ctr--;
           for (int ac = 0; ac < 2; ac++)
           {
             for (int lvl = 0; lvl < LEVELS; lvl++)
             {
-              q2=queues[I_QUEUE(ac, lvl)];
+              q2=queues[I_QUEUE(act_set, lvl)];
               char *str_act_set = "active";
               if (ac)
               {
                 str_act_set = "expired";
+                q2=queues[I_QUEUE(!act_set, lvl)];
               }
-              printf("%d|%s|%d(%d)", ticks, str_act_set, lvl, queues[I_QUEUE(ac, lvl)].quantum);
+              printf("%d|%s|%d(%d)", ticks, str_act_set, lvl, q2.quantum);
               for (struct queue_node *pi = q2.head; pi != 0; pi = pi->next)
               {
                 p2=pi->proc;
@@ -465,7 +466,9 @@ void scheduler_mqss(){
 
             }
           }
+          schedlog_ctr--;
         }
+        release(&act_set_lock);
         release(&schedlog_lk);
         // printf("switching into %s [%d]\n", p->name, p->pid);
         swtch(&c->context, &p->context);
@@ -1088,14 +1091,14 @@ sleep(void *chan, struct spinlock *lk)
     // else will
     acquire(&q->lock);
     if (!p->level_exp){
-      if (q->quantum < 0)
+      if (q->quantum <= 0)
       {
         level_q_exp(q);
       } else {
         // don't do anything
       }
 
-      if (p->quantum < 0)
+      if (p->quantum <= 0)
       {
         // printf("process quantum expired\n");
         proc_q_exp(q, p);
