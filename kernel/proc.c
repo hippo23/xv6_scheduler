@@ -440,6 +440,7 @@ void scheduler_mqss(){
         if (schedlog_ctr > 0) {
           struct proc *p2;
           struct queue q2;
+          schedlog_ctr--;
           for (int ac = 0; ac < 2; ac++)
           {
             for (int lvl = 0; lvl < LEVELS; lvl++)
@@ -461,7 +462,6 @@ void scheduler_mqss(){
               }
 
               printf("\n");
-              schedlog_ctr--;
 
             }
           }

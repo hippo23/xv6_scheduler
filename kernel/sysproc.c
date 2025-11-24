@@ -6,6 +6,8 @@
 #include "spinlock.h"
 #include "proc.h"
 
+extern struct spinlock schedlog_lk;
+
 uint64
 sys_exit(void)
 {
@@ -112,6 +114,8 @@ sys_schedlog(void)
 {
   int schedlog_ticks;
   argint(0, &schedlog_ticks);
+  acquire(&schedlog_lk);
   schedlog_ctr = schedlog_ticks;
+  release(&schedlog_lk);
   return 0;
 }
