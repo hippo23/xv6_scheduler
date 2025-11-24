@@ -529,7 +529,7 @@ scheduler(void)
       p->state = RUNNING;
       c->proc = p;
 
-      if (schedlog_ticks == 0) // if there are ticks remaining
+      if (schedlog_ticks > 0) // if there are ticks remaining
       {
         struct proc *p2;
         printf("%d|active|0(0)", ticks);
@@ -552,7 +552,7 @@ scheduler(void)
         }
         printf("\n");
 
-        // schedlog_ticks--;
+        schedlog_ticks--;
       }
   
       swtch(&c->context, &p->context);
