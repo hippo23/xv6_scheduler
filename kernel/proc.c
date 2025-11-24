@@ -422,35 +422,7 @@ void scheduler_mqss(){
 
       if ((p = dequeue(q)) != 0)
       {
-        // struct proc *p2;
-        // struct queue q2;
-        // printf("------------ current state of queue --------------\n");
-        // for (int ac = 0; ac < 2; ac++)
-        // {
-        //   for (int lvl = 0; lvl < LEVELS; lvl++)
-        //   {
-        //     q2=queues[I_QUEUE(ac, lvl)];
-        //     char *str_act_set = "active";
-        //     if (ac)
-        //     {
-        //       str_act_set = "expired";
-        //     }
-        //     printf("%d|%s|%d(%d)", ticks, str_act_set, lvl, queues[I_QUEUE(ac, lvl)].quantum);
-        //     for (struct queue_node *pi = q2.head; pi != 0; pi = pi->next)
-        //     {
-        //       p2=pi->proc;
-        //       if (p2->pid == 0 && pi > 0) {
-        //         break;
-        //       }
-        //       printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->quantum);
-        //     }
-
-        //     if (q2.tail)
-        //       printf("| TAIL: %d ", q2.tail->proc->pid);
-        //     printf("\n");
-
-        //   }
-        // }
+        
 
         c->proc = p;
         p->state = RUNNING;
@@ -462,6 +434,41 @@ void scheduler_mqss(){
           q->quantum--;
         }
         release(&q->lock);
+
+        acquire(&schedlog_lk);
+        acquire(&act_set_lock);
+        if (schedlog_ctr > 0) {
+          struct proc *p2;
+          struct queue q2;
+          for (int ac = 0; ac < 2; ac++)
+          {
+            for (int lvl = 0; lvl < LEVELS; lvl++)
+            {
+              q2=queues[I_QUEUE(act_set, lvl)];
+              char *str_act_set = "active";
+              if (ac)
+              {
+                str_act_set = "expired";
+                q2=queues[I_QUEUE(!act_set, lvl)];
+              }
+              printf("%d|%s|%d(%d)", ticks, str_act_set, lvl, q2.quantum);
+              for (struct queue_node *pi = q2.head; pi != 0; pi = pi->next)
+              {
+                p2=pi->proc;
+                if (p2->pid == 0 && pi > 0) {
+                  break;
+                }
+                printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->quantum);
+              }
+
+              printf("\n");
+
+            }
+          }
+          schedlog_ctr--;
+        }
+        release(&act_set_lock);
+        release(&schedlog_lk);
 
         // printf("switching into %s [%d]\n", p->name, p->pid);
         swtch(&c->context, &p->context);
@@ -1044,8 +1051,8 @@ scheduler(void)
         p->state = RUNNING;
         c->proc = p;
 
+        acquire(&schedlog_lk);
         if (schedlog_ctr > 0) {
-          acquire(&schedlog_lk);
           printf("%d|active|0(0)", ticks);
           for (struct proc *p2 = &proc[NPROC]; p2 < &proc[NPROC]; p2++)
           {
@@ -1055,8 +1062,8 @@ scheduler(void)
           }
           printf("\n");
           schedlog_ctr--;
-          release(&schedlog_lk);
         }
+        release(&schedlog_lk);
 
         swtch(&c->context, &p->context);
 
