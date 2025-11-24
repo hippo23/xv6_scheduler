@@ -179,7 +179,7 @@ def find_log_files(log_dir: str) -> list[str]:
              if os.path.isfile(os.path.join(log_dir, f)) and f.endswith(".txt")]
     return sorted(files)
 
-# get_relevant_lines but pattern matches number and pipe instead
+# lab 2's get_relevant_lines but pattern matches number and pipe instead
 def get_schedlog_lines(lines: Sequence[str]) -> list[str]:
     ret = []
     for line in lines:
@@ -333,6 +333,7 @@ def plot(df: pd.DataFrame, outdir: str = "results_plots"):
     print(f"Plots saved to {outdir}/")
 
 
+
 def run_mannwhitney_tests(df: pd.DataFrame):
     policies = sorted(df["policy"].unique())
     # this shouuuld dynamically handle the phases? except phase 6?
@@ -363,6 +364,8 @@ def main():
     if df.empty:
         print("No data parsed. Is this intended? Exiting.")
         return
+    
+    df.to_csv("results_raw.csv", index=False)
 
     # reorder columns for nicer printing
     cols = [
@@ -392,7 +395,7 @@ def main():
     stats_df.to_csv("results_stats.csv", index=False)
     print("\nSummary statistics written to results_stats.csv")
 
-    run_mannwhitney_tests(df)
+    #run_mannwhitney_tests(df)
 
 
     plot(df)
