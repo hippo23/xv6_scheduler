@@ -16,5 +16,5 @@
 #define USERSTACK    1     // user stack pages
 
 #ifndef SCHEDULING_POLICY
-    #define SCHEDULING_POLICY "RR"
+    #define SCHEDULING_POLICY "MQSS"
 #endif
