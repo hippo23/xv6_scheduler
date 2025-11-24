@@ -445,7 +445,11 @@
 ```
 
 ```
+#### [sanity_test.sh]
+- `+` This is the sanity test program that performs unit tests to verify our implementation. It remakes xv6 using the different scheduling policies, runs the test_fork program, and outputs the test file logs to the sanity_check_logs directory. From there, it verifies that xv6 indeed ran with the correct scheduler, and that the schedlog format was correct. It then runs the sanity_test.py program for further verification (see below)
 
+#### [sanity_test.py]
+- `+` This is the secondary sanity test program. It parses the sanity check logs from the previous program, then verifies its correctness. It checks quantum replenishment and movement between the active and expired sets and displays any erroneous behaviors if found. 
 
 #### [user/test_cpu.c]
 - `+` This is the CPU-bound program that increments a dummy value 60000000*120 times. It satisfies the specifications as it does it computations without any sleep() or pause() calls. It runs for around 180 ticks which is the same as the other test programs.
