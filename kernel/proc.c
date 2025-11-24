@@ -1000,6 +1000,8 @@ scheduler(void)
           printf("%d|active|0(0)", ticks);
           for (struct proc *p2 = &proc[NPROC]; p2 < &proc[NPROC]; p2++)
           {
+            if (p2->state == UNUSED)
+              continue;
             printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->quantum);
           }
           printf("\n");
