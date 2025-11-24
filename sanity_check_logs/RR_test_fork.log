@@ -121,7 +121,7 @@ riscv64-unknown-elf-objdump -S user/_test_fork > user/test_fork.asm
 riscv64-unknown-elf-objdump -t user/_test_fork | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/test_fork.sym
 mkfs/mkfs fs.img README.md user/_cat user/_echo user/_forktest user/_grep user/_init user/_kill user/_ln user/_ls user/_mkdir user/_rm user/_sh user/_stressfs user/_usertests user/_grind user/_wc user/_zombie user/_shutdown user/_tfc user/_tfi user/_tback user/_lab2 user/_test_cpu user/_test_io user/_test_bg user/_test_fork_cpu user/_test_fork_io user/_pfork user/_test_fork 
 nmeta 46 (boot, super, log blocks 30, inode blocks 13, bitmap blocks 1) blocks 1954 total 2000
-balloc: first 1280 blocks have been allocated
+balloc: first 1281 blocks have been allocated
 balloc: write bitmap block at sector 45
 qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
 
@@ -273,15 +273,13 @@ $ test_fork
 144|active|0(0),[1]init:2(0),[2]sh:2(0),[3]test_fork:4(0),[4]test_fork:3(0),[5]test_fork:5(0),[6]test_fork:3(0),[7]test_fork:5(0),[8]test_fork:3(0)
 144|active|0(0),[1]init:2(0),[2]sh:2(0),[3]test_fork:2(0),[4]test_fork:4(0),[6]test_fork:3(0),[8]test_fork:3(0)
 144|active|0(0),[1]init:2(0),[2]sh:2(0),[3]test_fork:3(0),[4]test_fork:5(0),[6]test_fork:4(0),[8]test_fork:3(0)
-145|active|0(0),[1]init:2(0),[2]sh:2(0),[3]test_fork:3(0),[4]test_fork:5(0),[6]test_fork:3(0),[8]test_fork:4(0)
-145|active|0(0),[1]init:2(0),[2]sh:2(0),[3]test_fork:4(0),[4]test_fork:5(0),[6]test_fork:3(0),[8]test_fork:5(0)
-145|active|0(0),[1]init:2(0),[2]sh:2(0),[3]test_fork:2(0),[6]test_fork:4(0)
-145|active|0(0),[1]init:2(0),[2]sh:2(0),[3]test_fork:4(0),[6]test_fork:5(0)
-145|active|0(0),[1]init:2(0),[2]sh:4(0),[3]test_fork:5(0)
+144|active|0(0),[1]init:2(0),[2]sh:2(0),[3]test_fork:3(0),[4]test_fork:5(0),[6]test_fork:5(0),[8]test_fork:4(0)
+144|active|0(0),[1]init:2(0),[2]sh:2(0),[3]test_fork:4(0),[4]test_fork:5(0),[6]test_fork:5(0),[8]test_fork:5(0)
+144|active|0(0),[1]init:2(0),[2]sh:4(0),[3]test_fork:5(0)
 $ shutdown
-148|active|0(0),[1]init:2(0),[2]sh:4(0)
-148|active|0(0),[1]init:2(0),[2]sh:2(0),[9]sh:4(0)
-148|active|0(0),[1]init:2(0),[2]sh:2(0),[9]sh:4(0)
-148|active|0(0),[1]init:2(0),[2]sh:2(0),[9]sh:4(0)
-148|active|0(0),[1]init:2(0),[2]sh:2(0),[9]sh:4(0)
-148|active|0(0),[1]init:2(0),[2]sh:2(0),[9]sh:4(0)
+147|active|0(0),[1]init:2(0),[2]sh:4(0)
+147|active|0(0),[1]init:2(0),[2]sh:2(0),[9]sh:4(0)
+147|active|0(0),[1]init:2(0),[2]sh:2(0),[9]sh:4(0)
+147|active|0(0),[1]init:2(0),[2]sh:2(0),[9]sh:4(0)
+147|active|0(0),[1]init:2(0),[2]sh:2(0),[9]sh:4(0)
+147|active|0(0),[1]init:2(0),[2]sh:2(0),[9]sh:4(0)

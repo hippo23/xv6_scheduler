@@ -9,23 +9,27 @@ DEFAULT_QUANTUM = 10
 # prefix before processes
 #<tick>|<set>|<level>(<quantum left>)
 prefix_re = re.compile(
-    r"^(?P<tick>\d+)\|(?P<set>active|expired)\|(?P<level>\d+)\((?P<qleft>\d+)\),"
+    r"^(?P<tick>\d+)\|(?P<set>active|expired)\|(?P<level>\d+)\((?P<qleft>-?\d+)\),"
 )
 
 # process blocks
 # [<PID>]<processname>:<state number>(<quantum left>)
 proc_re = re.compile(
-    r"\[(?P<pid>\d+)\](?P<name>[^:]+):(?P<state>\d+)\((?P<pqleft>\d+)\),"
+    r"\[(?P<pid>\d+)\](?P<name>[^:]+):(?P<state>\d+)\((?P<pqleft>-?\d+)\),?"
 )
 
 prev = {}            # (pid,name) → (set, level, qleft)
 errors = []          # incorrect behavior
 replenishments = []  # correct behavior
 expired_moves = []   # tracking expired set moves
+test_fork_pids = set()
 
 def check_replenishment(key, tick, name, pid, prev_data, cur_data):
     prev_set, prev_level, prev_q = prev_data
     line_set, line_level, pqleft = cur_data
+    
+    # check if process quantum consumed is also consumed in level quantum
+    delta_proc = prev_q - pqleft
     
     # check if it should replenish (level drop or set switch)
     eligible = (line_level > prev_level) or (line_set != prev_set)
@@ -54,6 +58,25 @@ def check_replenishment(key, tick, name, pid, prev_data, cur_data):
         reason = "level drop" if line_level > prev_level else "set switch"
         replenishments.append(
             f"Tick {tick}: {name} (PID {pid}) replenished due to {reason} ({prev_q} → {pqleft})"
+        )
+
+    # if delta_proc < -2:
+    #     errors.append(
+    #         f"[ERROR] Tick {tick}: {name} (PID {pid}) quantum consumed inconsistent with level "
+    #     )
+
+    if prev_q == 0:
+        expected_level = prev_level + 1 if prev_level < 5 else 5
+        if line_level != expected_level:
+            errors.append(
+                f"[ERROR] Tick {tick}: {name} (PID {pid}) should have leveled down at pqleft=1 "
+                f"(level {prev_level} → {line_level}, expected {expected_level})"
+            )
+        
+    elif line_level != prev_level:
+        errors.append(
+            f"[ERROR] Tick {tick}: {name} (PID {pid}) changed level unexpectedly "
+            f"(level {prev_level} → {line_level}) with pqleft={prev_q}"
         )
 
 def check_expired_move(key, tick, name, pid, prev_data, cur_data):
@@ -92,6 +115,9 @@ def process_line(line):
         key = (pid, name)
         cur_data = (line_set, line_level, pqleft)
         
+        if name == "test_fork":
+            test_fork_pids.add(pid)
+        
         if key in prev:
             prev_data = prev[key]
             check_replenishment(key, tick, name, pid, prev_data, cur_data)
@@ -102,7 +128,13 @@ def process_line(line):
 # process the log file
 with open(LOG_FILE) as f:
     for raw in f:
+        if raw.strip() == "$ shutdown":
+            
+            break
         process_line(raw.strip())
+        
+if len(test_fork_pids) != 6:
+    errors.append(f"[ERROR] Expected 6 test_fork processes, found {len(test_fork_pids)}: {sorted(test_fork_pids)}")
 
 # print("\nQuantum Replenishment:")
 # if replenishments:

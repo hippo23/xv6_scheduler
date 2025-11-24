@@ -399,6 +399,7 @@ void proc_q_exp(struct queue *o, struct proc *p)
 
 void scheduler_mqss(){
   struct proc *p;
+  struct queue *q, *end;
   struct cpu *c = mycpu();
   int last_run = 0;
 
@@ -407,8 +408,6 @@ void scheduler_mqss(){
   {
     intr_on();
     intr_off();
-
-    struct queue *q, *end;
 
     acquire(&act_set_lock);
     int act_before = act_set;
@@ -431,8 +430,48 @@ void scheduler_mqss(){
         p->slevel = q->abs_idx;
 
         if (p->pid != last_run){
+
+          acquire(&schedlog_lk);
+          acquire(&act_set_lock);
+          if (schedlog_ctr > 0) {
+            struct proc *p2;
+            struct queue q2;
+            for (int ac = 0; ac < 2; ac++)
+            {
+              for (int lvl = 0; lvl < LEVELS; lvl++)
+              {
+                q2=queues[I_QUEUE(act_set, lvl)];
+                char *str_act_set = "active";
+                if (ac)
+                {
+                  str_act_set = "expired";
+                  q2=queues[I_QUEUE(!act_set, lvl)];
+                }
+                printf("%d|%s|%d(%d)", ticks, str_act_set, lvl, q2.quantum);
+                for (struct queue_node *pi = q2.head; pi != 0; pi = pi->next)
+                {
+                  p2=pi->proc;
+                  if (p2->pid == 0 && pi > 0) {
+                    break;
+                  }
+                  printf(",[%d]%s:%d(%d)", p2->pid, p2->name, p2->state, p2->quantum);
+                }
+
+                printf("\n");
+
+              }
+            }
+            schedlog_ctr--;
+          }
+          release(&act_set_lock);
+          release(&schedlog_lk);
+
           p->quantum--;
           q->quantum--;
+
+          acquire(&tickslock);
+          ticks++;
+          release(&tickslock);
         }
         release(&q->lock);
 
@@ -470,6 +509,7 @@ void scheduler_mqss(){
         }
         release(&act_set_lock);
         release(&schedlog_lk);
+
         // printf("switching into %s [%d]\n", p->name, p->pid);
         swtch(&c->context, &p->context);
         // printf("switching out of %s [%d]\n", p->name, p->pid);
