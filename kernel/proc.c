@@ -1088,14 +1088,14 @@ sleep(void *chan, struct spinlock *lk)
     // else will
     acquire(&q->lock);
     if (!p->level_exp){
-      if (q->quantum < 0)
+      if (q->quantum <= 0)
       {
         level_q_exp(q);
       } else {
         // don't do anything
       }
 
-      if (p->quantum < 0)
+      if (p->quantum <= 0)
       {
         // printf("process quantum expired\n");
         proc_q_exp(q, p);
