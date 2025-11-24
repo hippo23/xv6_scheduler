@@ -436,8 +436,6 @@ void scheduler_mqss(){
         }
         release(&q->lock);
 
-
-        
         acquire(&schedlog_lk);
         if (schedlog_ctr > 0) {
           struct proc *p2;
@@ -982,7 +980,6 @@ scheduler(void)
       if(p->state == RUNNABLE) {
         p->state = RUNNING;
         c->proc = p;
-
 
         acquire(&schedlog_lk);
         if (schedlog_ctr > 0) {

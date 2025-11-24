@@ -1,0 +1,6 @@
+program,policy,pid,metric,mean,median,range,sd
+test_cpu,RR,2,context_switches,193.0,191.0,8.0,4.358898943540674
+test_cpu,RR,2,response_time,0.0,0.0,0.0,0.0
+test_cpu,RR,2,total_running_time,192.0,190.0,8.0,4.358898943540674
+test_cpu,RR,2,turnaround_time,192.0,190.0,8.0,4.358898943540674
+test_cpu,RR,2,percentage_of_cpu_time,1.0,1.0,0.0,0.0

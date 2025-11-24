@@ -57,16 +57,13 @@ class TickState:
         if not line:
             raise RuntimeError("Empty schedlog line encountered")
 
-        # first token is tick number
         parts = line.split("|", 2)
-        
         if len(parts) < 2:
             raise RuntimeError(f"Can't parse schedlog line: {line}")
 
         tick = int(parts[0])
 
-        # use regex to capture the pattenrn [PID]name:state(quantum))
-        proc_re = re.compile(r"\[(?P<pid>\d+)\]\*?(?P<name>[^:,\s]+):(?P<state>\d+)\((?P<quant>\d+)\)")
+        proc_re = re.compile(r"\[(?P<pid>\d+)\](?P<name>[^:,\s]+):(?P<state>\d+)\((?P<quant>\d+)\)")
         snapshots: list[ProcessSnapshot] = []
         for m in proc_re.finditer(line):
             pid = int(m.group("pid"))
@@ -118,10 +115,9 @@ class MetricComputer:
         raise RuntimeError(f"PID {pid} has no first execution tick")
 
     def get_ending_tick(self, tick_log: Sequence[TickState], pid: int) -> int:
-        for ts in self.get_ticks_with_pid(tick_log, pid):
-            st = next((p.state for p in ts.processes if p.pid == pid), None)
-            if st == State.ZOMBIE:
-                return ts.tick
+        ticks = self.get_ticks_with_pid(tick_log, pid)
+        if ticks:
+            return ticks[-1].tick
         raise RuntimeError(f"PID {pid} has no ending tick")
 
     def get_running_times(self, tick_log: Sequence[TickState], pid: int) -> Sequence[int]:
@@ -183,7 +179,7 @@ def find_log_files(log_dir: str) -> list[str]:
              if os.path.isfile(os.path.join(log_dir, f)) and f.endswith(".txt")]
     return sorted(files)
 
-# get_relevant_lines but pattern matches number and pipe instead
+# lab 2's get_relevant_lines but pattern matches number and pipe instead
 def get_schedlog_lines(lines: Sequence[str]) -> list[str]:
     ret = []
     for line in lines:
@@ -256,7 +252,6 @@ def collect_metrics_from_file(path: str) -> list[ProcessMetrics]:
             pm = mcomp.get_process_metrics(pid_ticks, pid, program, policy, run)
             rows.append(pm)
         except RuntimeError as e:
-            # missing some events (arrival / running / zombie) -> skip with warning
             print(f"Skipping pid {pid} in {base}: {e}")
             continue
 
@@ -322,7 +317,7 @@ def plot(df: pd.DataFrame, outdir: str = "results_plots"):
         df_prog = df[df["program"] == program]
         for metric in METRICS:
             plt.figure(figsize=(8, 5))
-            sns.barplot(data=df_prog, x="policy", y=metric, hue="pid", ci="sd", alpha=0.6)
+            sns.barplot(data=df_prog, x="policy", y=metric, hue="pid", errorbar="sd", alpha=0.6)
             plt.title(f"{program} — {metric} (mean ± sd)")
             plt.tight_layout()
             plt.savefig(os.path.join(outdir, f"{program}-{metric}-bar.png"))
@@ -336,6 +331,7 @@ def plot(df: pd.DataFrame, outdir: str = "results_plots"):
             plt.close()
 
     print(f"Plots saved to {outdir}/")
+
 
 
 def run_mannwhitney_tests(df: pd.DataFrame):
@@ -363,11 +359,13 @@ def run_mannwhitney_tests(df: pd.DataFrame):
 
 
 def main():
-    print("Scanning logs in ", LOG_DIR)
+    print("Scanning the logs in ", LOG_DIR)
     df = aggregate_all_logs(LOG_DIR)
     if df.empty:
-        print("No data parsed. Exiting.")
+        print("No data parsed. Is this intended? Exiting.")
         return
+    
+    df.to_csv("results_raw.csv", index=False)
 
     # reorder columns for nicer printing
     cols = [
@@ -397,11 +395,11 @@ def main():
     stats_df.to_csv("results_stats.csv", index=False)
     print("\nSummary statistics written to results_stats.csv")
 
-    run_mannwhitney_tests(df)
+    #run_mannwhitney_tests(df)
 
 
     plot(df)
-    print("\nAll done.")
+    print("\nFinished.")
 
 
 if __name__ == "__main__":
