@@ -438,7 +438,6 @@ wait(uint64 addr)
 
 void
 mqss_scheduler(void) {
-  struct proc *p=0;
   struct cpu *c = mycpu();
   c->proc = 0;
 
@@ -448,9 +447,11 @@ mqss_scheduler(void) {
     intr_on();
     intr_off();   // idk i just copied rr for this one
     
-    // go thru queue to find a runnable process
+    struct proc *p=0;
+
     acquire(&mqss_lock);
-    struct proc* current = run_q_head;
+    // go thru queue to find a runnable process
+    struct proc* current = run_q_head; //  used to step thru queue
     while (current) {
       if (current->state == RUNNABLE) {
         p = current;
@@ -460,11 +461,10 @@ mqss_scheduler(void) {
     }
     release(&mqss_lock);
 
-
-    if(!p) // nothing runnable rn, just took this from rr
+    if(!p)
     {
       asm volatile("wfi");
-      continue;
+      continue;     // nothing runnable rn, i just took this from rr
     }
 
     acquire(&p->lock);
@@ -543,8 +543,7 @@ scheduler(void)
   // MQSS branch
   if(!strncmp(SCHEDULING_POLICY, "MQSS", 4)) {
     mqss_scheduler();
-  }
-
+  } 
   // RR branch
   for(;;){
     // The most recent process to run may have had interrupts
