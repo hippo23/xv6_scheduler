@@ -8,7 +8,7 @@ N=${N:-20}
 LOGDIR="runner_logs"
 
 POLICIES=("RR" "MQSS")
-PROGRAMS=("test_cpu")
+PROGRAMS=("test_bg")
 
 mkdir -p $LOGDIR
 
