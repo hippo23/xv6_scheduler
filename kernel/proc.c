@@ -552,7 +552,6 @@ mqss_userinit(void)
 int
 mqss_fork(void)
 {
-  printf("started forking\n");
   int i, pid;
   struct proc *np;
   struct proc *p = myproc();
@@ -684,7 +683,6 @@ mqss_wait(uint64 addr)
 int
 priofork(int priority)
 {
-  printf("starting priofork\n");
   if (priority >= LEVELS)
     panic("priofork: priority is not a valid value\n");
 
@@ -740,7 +738,6 @@ priofork(int priority)
 
   release(&act_set_lock);
 
-  printf("finished priofork\n");
   return pid;
 }
 // ------- mqss ----------
@@ -980,7 +977,6 @@ void
 exit(int status)
 {
   struct proc *p = myproc();
-  printf("%s [%d] is exiting\n", p->name, p->pid);
 
   if(p == initproc)
     panic("init exiting");
