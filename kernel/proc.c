@@ -512,6 +512,7 @@ mqss_scheduler(void) {
     release(&mqss_lock);
 
     // replenish and requeue if exhausted
+    // according to clarification docs we remove zombies from the queue
     if(p->state == RUNNABLE || p->state == SLEEPING){
       // this only works for phase 1!!!
       // for other phases, if proc quantum <= 0, enqueue in diff level
