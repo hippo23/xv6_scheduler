@@ -438,7 +438,7 @@ wait(uint64 addr)
 
 void
 mqss_scheduler(void) {
-  struct proc *p;
+  struct proc *p=0;
   struct cpu *c = mycpu();
   c->proc = 0;
 
@@ -448,8 +448,6 @@ mqss_scheduler(void) {
     intr_on();
     intr_off();   // idk i just copied rr for this one
     
-    struct proc *p=0;
-
     // go thru queue to find a runnable process
     acquire(&mqss_lock);
     struct proc* current = run_q_head;
