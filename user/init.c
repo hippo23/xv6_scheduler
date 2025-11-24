@@ -32,7 +32,7 @@ main(void)
     }
     if(pid == 0){
       //exec("test_cpu", argv);
-      exec("test_cpu", argv);
+      exec("test_io", argv);
       printf("init: exec sh failed\n");
       exit(1);
     }
