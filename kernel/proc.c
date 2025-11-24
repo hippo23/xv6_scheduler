@@ -25,9 +25,6 @@ struct proc *run_q_tail = 0;
 struct proc *exp_q_head = 0;    
 struct proc *exp_q_tail = 0;
 
-int exp_q_len = 0;
-int run_q_len = 0;
-
 struct spinlock mqss_lock;    // lock protecting the run queue itself
 struct spinlock mqss_exp_lock;    // lock protecting the expired queue itself
 struct spinlock schedlog_lock;    // lock protecting the schedlog_ticks
@@ -523,13 +520,14 @@ mqss_scheduler(void) {
     // replenish and requeue if exhausted
     // according to clarification docs we remove zombies from the queue
     if(p->state == RUNNABLE || p->state == SLEEPING){
-      // this only works for phase 1!!!
-      // for other phases, if proc quantum <= 0, enqueue in diff level
-      // i.e. we only re-enqueue if there is quantum left
+      // if proc quantum <= 0, enqueue in diff level (in this case expired set)
+      // i.e. we only re-enqueue if there p has quantum left
       if(p->mqss_quantum_left <= 0){ 
         p->mqss_quantum_left = MQSS_PROC_QUANTUM;
+        mqss_exp_enqueue(p); // enqueue p into the expired set
+      } else {
+        mqss_enqueue(p); // p should be the same dequeued process so put it back
       }
-      mqss_enqueue(p); // p should be the same dequeued process so put it back
     }
     release(&p->lock);
   }
@@ -861,7 +859,6 @@ void mqss_enqueue(struct proc* p) {
   }
 
   run_q_tail = p;     // always true since fifo
-  run_q_len++;
 
   release(&mqss_lock);
 }
@@ -880,7 +877,6 @@ void mqss_exp_enqueue(struct proc* p) {
     current = current->run_q_next;
   }
 
-
   p->run_q_next = 0;
 
   // if there is a tail process, point its next to the incoming process
@@ -892,7 +888,6 @@ void mqss_exp_enqueue(struct proc* p) {
   }
 
   exp_q_tail = p;     // always true since fifo
-  exp_q_len++;
 
   release(&mqss_lock);
 }
@@ -922,8 +917,6 @@ struct proc* mqss_dequeue(struct proc* prev, struct proc* p) {
 
   p->run_q_next = 0;    // free pointer
 
-  run_q_len--;
-
   return p;
 }
 
@@ -950,8 +943,6 @@ struct proc* mqss_exp_dequeue(struct proc* prev, struct proc* p) {
   }
 
   p->run_q_next = 0;    // free pointer
-
-  exp_q_len--;
 
   return p;
 }
