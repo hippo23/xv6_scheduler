@@ -3,13 +3,15 @@
 
 int main()
 {
-    schedlog(15);
+    schedlog(1000);
     for (int i = 0; i < 5; i++){
         volatile long long int dummy = 0;
         int c_pid = fork();
         if (c_pid == 0){
-            for (unsigned int i = 0; i < 1000000; i++){
-                dummy += 1;
+            for (unsigned int i = 0; i < 10000000; i++){
+                for (unsigned int j = 0; j < 160; j++){
+                    dummy += i % 100;
+                }
             }
             exit(0);
         } else {}
@@ -18,6 +20,5 @@ int main()
     for (int i = 0; i < 5; i++){
         wait(0);
     }
-    printf("test_fork has finished execution\n");
     exit(0);
 }

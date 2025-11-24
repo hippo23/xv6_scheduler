@@ -41,8 +41,9 @@ EOF
             fi
         elif [ "$policy" = "MQSS" ]; then
             total=$(grep -cE "^[0-9]+\|(active|expired)\|[0-9]+\([0-9]+\)," "$LOG_FILE" || echo 0)
-            # match the exact format: tick|set|level(quantum),[PID]name:state(quantum)
+            # format: tick|set|level(quantum),[PID]name:state(quantum), 
             valid=$(grep -cE "^[0-9]+\|(active|expired)\|[0-9]+\([0-9]+\),\[[0-9]+\][^:]+:[0-9]+\([0-9]+\)" "$LOG_FILE" || echo 0)
+            echo "Total MQSS lines: $total, Valid lines: $valid"
             if [ "$total" -eq "$valid" ] && [ "$total" -gt 0 ]; then
                 echo "[PASS] All MQSS scheduler output lines match format"
             else
